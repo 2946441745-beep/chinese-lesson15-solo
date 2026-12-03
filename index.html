@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第15课《中国画跟油画不一样》单人 AR 生词总复习 (100分制) | Repaso AR Lección 15</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #070913;
+      color: #f8fafc;
+    }
+
+    /* Full-screen mirrored webcam video */
+    #webcam-video {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      transform: scaleX(-1);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    #webcam-video.active {
+      opacity: 0.48;
+    }
+
+    /* Chinese painting & oil painting atmospheric overlay */
+    .bg-art-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(190, 18, 60, 0.30), transparent 46%),
+        radial-gradient(circle at 82% 18%, rgba(29, 78, 216, 0.30), transparent 46%),
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.22), transparent 44%),
+        linear-gradient(180deg, rgba(7, 9, 19, 0.82) 0%, rgba(10, 14, 28, 0.56) 50%, rgba(7, 9, 19, 0.92) 100%);
+    }
+
+    /* Hand skeleton & landmarks canvas */
+    #landmark-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    /* Glowing SVG Palm Cursor with 2-second circular progress ring */
+    #palm-cursor {
+      position: fixed;
+      width: 96px;
+      height: 96px;
+      margin-left: -48px;
+      margin-top: -48px;
+      z-index: 65;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      will-change: transform;
+    }
+    #palm-cursor.visible {
+      opacity: 1;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(11, 16, 32, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .art-gold-border {
+      border: 1.5px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+    }
+
+    /* AR Option Cards */
+    .option-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2.5px solid rgba(251, 191, 36, 0.38);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .option-card.hovered {
+      transform: scale(1.03);
+      border-color: #fde047;
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.55);
+    }
+
+    .option-card.correct {
+      background: rgba(21, 128, 61, 0.94) !important;
+      border-color: #4ade80 !important;
+      box-shadow: 0 0 28px rgba(74, 222, 128, 0.78) !important;
+      transform: scale(1.03);
+    }
+
+    .option-card.wrong {
+      background: rgba(185, 28, 28, 0.94) !important;
+      border-color: #f87171 !important;
+      box-shadow: 0 0 28px rgba(248, 113, 113, 0.78) !important;
+      animation: shake 0.34s ease;
+    }
+
+    .dwell-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      pointer-events: none;
+      z-index: 0;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(253, 224, 71, 0.42));
+    }
+
+    .dwell-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 6px;
+      width: 0%;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.45);
+      border-radius: 999px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.35); opacity: 0; }
+      60% { transform: scale(1.16); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .countdown-pop {
+      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hidden-screen {
+      display: none !important;
+    }
+
+    input[type="text"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Webcam & Art Overlay -->
+  <video id="webcam-video" autoplay playsinline muted></video>
+  <div class="bg-art-overlay"></div>
+  <canvas id="landmark-canvas"></canvas>
+
+  <!-- Glowing AR Palm Cursor -->
+  <div id="palm-cursor">
+    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_16px_rgba(251,191,36,0.95)]">
+      <circle cx="50" cy="50" r="40" fill="rgba(245,158,11,0.16)" stroke="rgba(251,191,36,0.55)" stroke-width="3.5" />
+      <circle id="palm-cursor-ring" cx="50" cy="50" r="40" fill="none" stroke="#fde047" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="251.33" stroke-dashoffset="251.33" transform="rotate(-90 50 50)" />
+      <circle id="palm-cursor-dot" cx="50" cy="50" r="10" fill="#fbbf24" stroke="#ffffff" stroke-width="3" />
+    </svg>
+  </div>
+
+  <!-- ==================== TOP TOOLBAR ==================== -->
+  <header class="fixed top-2 left-1/2 -translate-x-1/2 z-50 w-[96vw] max-w-6xl flex items-center justify-between gap-2 px-3 sm:px-4 py-1.5 rounded-2xl bg-slate-950/90 border border-amber-400/40 backdrop-blur-md shadow-2xl">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button id="btn-go-home" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-600 transition cursor-pointer shrink-0">
+        🏠 首页 / Inicio
+      </button>
+      <div class="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-300 truncate">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="status-text" class="truncate">第15课 单人 AR 词汇总复习 (54词 · 100分制) / Lección 15</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-toggle-control" class="hidden px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/45 transition cursor-pointer">
+        🖱️ 鼠标/键盘 / Ratón y Teclado
+      </button>
+      <button id="btn-toggle-mute" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
+        🔊 音效 / Sonido
+      </button>
+    </div>
+  </header>
+
+  <!-- Bilingual Toast Notification -->
+  <div id="toast-box" class="fixed top-14 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[92vw]">
+    提示信息 / Aviso
+  </div>
+
+  <!-- ==================== SCREEN 1: SINGLE-PLAYER START ==================== -->
+  <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-6 pt-16 overflow-y-auto custom-scroll">
+    <div class="glass-panel art-gold-border rounded-3xl p-6 sm:p-8 w-full max-w-2xl my-auto text-center">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1 rounded-full bg-rose-950/80 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold mb-3">
+        <span>🎨 第15课《中国画跟油画不一样》</span>
+        <span>·</span>
+        <span>Lección 15 · 单人总复习</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-amber-300 to-blue-400 mb-2">
+        AR 手势生词挑战赛
+      </h1>
+      <p class="text-amber-100/90 font-bold text-sm sm:text-base mb-5">
+        Repaso Individual de Vocabulario con Realidad Aumentada (AR)
+      </p>
+
+      <!-- Rules Summary Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6 text-center">
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
+          <div class="text-xl mb-0.5">📚</div>
+          <div class="text-sm font-black text-amber-300">全部 54 词</div>
+          <div class="text-[11px] text-slate-400">54 palabras</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
+          <div class="text-xl mb-0.5">💯</div>
+          <div class="text-sm font-black text-emerald-300">满分 100 分</div>
+          <div class="text-[11px] text-slate-400">Sobre 100 pts</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
+          <div class="text-xl mb-0.5">✋</div>
+          <div class="text-sm font-black text-rose-300">悬停 2.0 秒</div>
+          <div class="text-[11px] text-slate-400">Mantener 2.0s</div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
+          <div class="text-xl mb-0.5">⏱️</div>
+          <div class="text-sm font-black text-cyan-300">每题 10 秒</div>
+          <div class="text-[11px] text-slate-400">10s por pregunta</div>
+        </div>
+      </div>
+
+      <div class="text-left space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-amber-300 mb-1.5">你的名字 / Tu Nombre</label>
+          <input id="player-name-input" type="text" maxlength="16" placeholder="请输入你的名字 / Escribe tu nombre"
+            class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border-2 border-amber-400/45 focus:border-amber-300 focus:outline-none text-white font-bold text-base" />
+        </div>
+
+        <div class="bg-slate-900/75 border border-slate-700/80 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed">
+          <strong class="text-amber-300">📝 答题说明 / Instrucciones：</strong>
+          系统将随机打乱本课全部 <strong class="text-white">54 个主生词</strong>，考察<strong class="text-white">西语意思</strong>或<strong class="text-white">拼音</strong>（每题 3 选 1）。举起手掌让金色圆环在正确选项上停留 <strong class="text-amber-300">2 秒</strong> 即可选中；10 秒内未作答或答题后将自动进入下一题，最后换算为 <strong class="text-emerald-300">100 分制</strong>总成绩并可一键复制战绩！
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <button id="btn-start-ar" class="sm:col-span-2 py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-600 via-amber-500 to-blue-600 hover:brightness-110 text-white font-black text-base sm:text-lg shadow-xl border border-white/25 cursor-pointer transition">
+            📷 开启摄像头开始复习 / Iniciar con AR
+          </button>
+          <button id="btn-start-fallback" class="py-4 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-xs sm:text-sm border border-amber-400/40 cursor-pointer transition">
+            🖱️ 鼠标/键盘模式<br><span class="text-[11px] text-slate-400">Sin cámara</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: FULL-SCREEN AR QUIZ ==================== -->
+  <section id="screen-quiz" class="fixed inset-0 z-20 hidden-screen flex flex-col justify-between pt-14 pb-4 px-3 sm:px-6 max-w-6xl mx-auto w-full h-screen">
+    <!-- Top HUD -->
+    <div class="glass-panel rounded-2xl px-4 py-2.5 border-amber-400/40">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-xs shrink-0">第15课总复习</span>
+          <span id="quiz-player-name" class="font-black text-base sm:text-lg text-white truncate">同学</span>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+          <div class="text-xs sm:text-sm font-bold text-slate-300">
+            进度 <span id="quiz-qnum" class="text-white text-base sm:text-xl font-black tabular-nums">1</span>/<span id="quiz-qtotal">54</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-emerald-300">
+            答对 <span id="quiz-correct" class="text-base sm:text-xl font-black tabular-nums">0</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-amber-300">
+            总分 <span id="quiz-score-100" class="text-lg sm:text-2xl font-black tabular-nums">0</span><span class="text-xs text-slate-400">/100</span>
+          </div>
+          <div class="bg-slate-950/90 px-3 py-1 rounded-xl border border-amber-400/50 min-w-[78px] text-center">
+            <span id="quiz-timer" class="text-lg sm:text-2xl font-black text-white tabular-nums">10.0</span><span class="text-xs text-slate-400 ml-0.5">s</span>
+          </div>
+        </div>
+      </div>
+      <!-- 10-second countdown bar -->
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-2">
+        <div id="quiz-timer-bar" class="h-full w-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 transition-all duration-75 ease-linear"></div>
+      </div>
+    </div>
+
+    <!-- Center Question Card -->
+    <div class="glass-panel art-gold-border rounded-3xl px-5 py-4 sm:py-6 my-3 text-center">
+      <div id="quiz-type-badge" class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs sm:text-base font-black mb-2">
+        🇪🇸 选出正确的西语意思 / Elige el significado en español
+      </div>
+      <div id="quiz-hanzi" class="text-5xl sm:text-7xl font-black text-white tracking-wider drop-shadow-lg my-1">
+        中国画
+      </div>
+      <div id="quiz-feedback" class="h-6 mt-1 text-xs sm:text-base font-bold text-slate-300">
+        ✋ 掌心悬停 2.0 秒锁定 / Mantén tu mano 2.0s sobre la opción
+      </div>
+    </div>
+
+    <!-- Bottom 3 Large Spaced Option Cards (A, B, C) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 flex-1 max-h-[38vh] min-h-[180px]">
+      <!-- Option A -->
+      <div id="quiz-opt-0" data-idx="0" class="option-card rounded-3xl p-4 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
+        <div id="quiz-fill-0" class="dwell-fill"></div>
+        <div id="quiz-bar-0" class="dwell-bar"></div>
+        <span class="relative z-10 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-xl sm:text-2xl text-white shadow-lg shrink-0">A</span>
+        <span id="quiz-text-0" class="relative z-10 text-lg sm:text-2xl font-extrabold text-white leading-snug break-words">-</span>
+        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-1">键盘快捷键 [1]</span>
+      </div>
+
+      <!-- Option B -->
+      <div id="quiz-opt-1" data-idx="1" class="option-card rounded-3xl p-4 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
+        <div id="quiz-fill-1" class="dwell-fill"></div>
+        <div id="quiz-bar-1" class="dwell-bar"></div>
+        <span class="relative z-10 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-xl sm:text-2xl text-white shadow-lg shrink-0">B</span>
+        <span id="quiz-text-1" class="relative z-10 text-lg sm:text-2xl font-extrabold text-white leading-snug break-words">-</span>
+        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-1">键盘快捷键 [2]</span>
+      </div>
+
+      <!-- Option C -->
+      <div id="quiz-opt-2" data-idx="2" class="option-card rounded-3xl p-4 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
+        <div id="quiz-fill-2" class="dwell-fill"></div>
+        <div id="quiz-bar-2" class="dwell-bar"></div>
+        <span class="relative z-10 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-xl sm:text-2xl text-white shadow-lg shrink-0">C</span>
+        <span id="quiz-text-2" class="relative z-10 text-lg sm:text-2xl font-extrabold text-white leading-snug break-words">-</span>
+        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-1">键盘快捷键 [3]</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: FINAL 100-POINT RESULT & COPY ==================== -->
+  <section id="screen-result" class="fixed inset-0 z-40 hidden-screen flex items-center justify-center p-3 sm:p-5 pt-16 bg-slate-950/80 backdrop-blur-md overflow-y-auto custom-scroll">
+    <div class="glass-panel art-gold-border rounded-3xl p-6 sm:p-8 w-full max-w-2xl my-auto text-center">
+      <div id="res-emoji" class="text-5xl mb-2">🏆</div>
+      <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-amber-300 mb-1">第15课全部 54 词复习完成！</h2>
+      <p id="res-subtitle" class="text-sm font-bold text-slate-300 mb-5">¡Repaso de las 54 palabras completado!</p>
+
+      <!-- Big 100-Point Banner -->
+      <div class="bg-gradient-to-br from-amber-500/20 via-rose-500/15 to-blue-500/20 border-2 border-amber-400/60 rounded-3xl p-4 sm:p-5 mb-5">
+        <div class="text-xs font-bold text-amber-200 uppercase tracking-widest mb-1">
+          最终总分 / Puntuación Final
+        </div>
+        <div class="text-5xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 tabular-nums">
+          <span id="res-score-100">100</span><span class="text-2xl sm:text-3xl text-slate-300"> / 100</span>
+        </div>
+        <div class="text-xs sm:text-sm font-bold text-slate-300 mt-2">
+          👤 姓名 / Nombre：<strong id="res-name" class="text-white">-</strong>
+        </div>
+      </div>
+
+      <!-- Detailed Metrics -->
+      <div class="grid grid-cols-3 gap-3 mb-5">
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-emerald-400/40">
+          <div class="text-[11px] text-slate-400">答对题数 / Correctas</div>
+          <div id="res-correct" class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">0 / 54</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-amber-400/40">
+          <div class="text-[11px] text-slate-400">正确率 / Precisión</div>
+          <div id="res-acc" class="text-xl sm:text-2xl font-black text-amber-300 mt-0.5 tabular-nums">0%</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-cyan-400/40">
+          <div class="text-[11px] text-slate-400">总用时 / Tiempo</div>
+          <div id="res-time" class="text-xl sm:text-2xl font-black text-cyan-300 mt-0.5 tabular-nums">0.0s</div>
+        </div>
+      </div>
+
+      <!-- Copy Record & Replay Actions -->
+      <div class="space-y-3 mb-5">
+        <button id="btn-copy-result" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-black text-base sm:text-lg shadow-xl cursor-pointer transition">
+          📋 一键复制战绩发给老师 / Copiar Resultado
+        </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btn-res-again" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-xs sm:text-sm border border-slate-600 cursor-pointer transition">
+            🔄 再挑战一次 / Repetir
+          </button>
+          <button id="btn-res-home" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-600 cursor-pointer transition">
+            🏠 返回首页 / Inicio
+          </button>
+        </div>
+      </div>
+
+      <!-- Missed Words Review Box -->
+      <div id="res-missed-box" class="hidden bg-slate-900/85 border border-rose-500/40 rounded-2xl p-4 text-left">
+        <h3 class="text-xs sm:text-sm font-black text-rose-300 mb-2">
+          📌 本次错题巩固 (<span id="res-missed-count">0</span> 词) / Palabras para repasar
+        </h3>
+        <div id="res-missed-list" class="max-h-40 overflow-y-auto custom-scroll space-y-1.5 pr-1 text-xs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== OVERLAY: 3-2-1-GO COUNTDOWN ==================== -->
+  <div id="overlay-countdown" class="fixed inset-0 z-[75] hidden-screen flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-md text-center px-4">
+    <div class="text-amber-300 font-black text-lg sm:text-2xl tracking-widest mb-2">
+      第15课全部 54 词挑战即将开始 / ¡Prepárate!
+    </div>
+    <div id="countdown-number" class="text-8xl sm:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-rose-500 drop-shadow-[0_0_45px_rgba(251,191,36,0.8)]">
+      3
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CAMERA CONFLICT BILINGUAL ALERT ==================== -->
+  <div id="modal-camera-error" class="fixed inset-0 z-[85] hidden-screen flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel border-2 border-rose-500/70 rounded-3xl p-6 w-full max-w-lg text-center">
+      <div class="text-5xl mb-2">📷⚠️</div>
+      <h3 class="text-xl sm:text-2xl font-black text-rose-300 mb-1">
+        摄像头无法启动 / Error de Cámara
+      </h3>
+      <p id="cam-err-reason" class="text-xs font-bold text-amber-300 mb-3"></p>
+
+      <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 text-left text-xs sm:text-sm space-y-2.5 mb-5">
+        <p class="text-slate-200 leading-relaxed">
+          <strong class="text-amber-300">🇨🇳 中文提示：</strong>如果您正在使用 Zoom、Teams 或腾讯会议，摄像头可能被会议软件占用。请先在会议中<strong>暂时关闭摄像头</strong>，再点击下方“重试摄像头”；或者直接切换为“鼠标/触屏/键盘模式”照常复习！
+        </p>
+        <p class="text-slate-300 leading-relaxed">
+          <strong class="text-cyan-300">🇪🇸 Español:</strong> Si estás en Zoom, Teams o Meet, la cámara puede estar ocupada. <strong>Apaga temporalmente tu cámara</strong> en la videollamada y pulsa "Reintentar Cámara", o cambia al "Modo Ratón y Teclado" para practicar sin cámara.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="btn-retry-camera" class="flex-1 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer">
+          🔄 重试摄像头 / Reintentar Cámara
+        </button>
+        <button id="btn-use-fallback" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm cursor-pointer">
+          🖱️ 鼠标/触屏/键盘 / Modo Ratón
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. EXACT 54-WORD VOCABULARY POOL (Lección 15 生词表 1 & 2, NO extra words)
+     *    27 Spanish-meaning ('es') + 27 Pinyin ('pinyin') = 54 words
+     * =========================================================================
+     */
+    const ALL_54_WORDS = [
+      // 生词表 (一) - 32 words
+      { hanzi: "美术馆", pinyin: "měishùguǎn", es: "galería de arte", type: "es" },
+      { hanzi: "美术", pinyin: "měishù", es: "arte", type: "pinyin" },
+      { hanzi: "开门", pinyin: "kāimén", es: "abrir la puerta; abrir un negocio", type: "es" },
+      { hanzi: "开", pinyin: "kāi", es: "abrir", type: "pinyin" },
+      { hanzi: "好好儿", pinyin: "hǎohāor", es: "bien; debidamente; a gusto", type: "es" },
+      { hanzi: "中国画", pinyin: "zhōngguóhuà", es: "pintura china tradicional", type: "pinyin" },
+      { hanzi: "画儿", pinyin: "huàr", es: "pintura", type: "es" },
+      { hanzi: "花鸟画", pinyin: "huāniǎohuà", es: "pintura de flores y pájaros", type: "pinyin" },
+      { hanzi: "花儿", pinyin: "huār", es: "flor", type: "es" },
+      { hanzi: "鸟", pinyin: "niǎo", es: "pájaro", type: "pinyin" },
+      { hanzi: "一样", pinyin: "yíyàng", es: "mismo; igual", type: "es" },
+      { hanzi: "开始", pinyin: "kāishǐ", es: "comenzar; empezar", type: "pinyin" },
+      { hanzi: "画", pinyin: "huà", es: "pintar", type: "es" },
+      { hanzi: "已经", pinyin: "yǐjīng", es: "ya", type: "pinyin" },
+      { hanzi: "画家", pinyin: "huàjiā", es: "pintor; artista", type: "es" },
+      { hanzi: "家", pinyin: "jiā", es: "sufijo indicando especialista", type: "pinyin" },
+      { hanzi: "不敢当", pinyin: "bùgǎndāng", es: "realmente no merezco esto", type: "es" },
+      { hanzi: "油画", pinyin: "yóuhuà", es: "pintura al óleo", type: "pinyin" },
+      { hanzi: "油", pinyin: "yóu", es: "aceite", type: "es" },
+      { hanzi: "对", pinyin: "duì", es: "a; en (estar interesado en)", type: "pinyin" },
+      { hanzi: "感兴趣", pinyin: "gǎn xìngqù", es: "estar interesado en", type: "es" },
+      { hanzi: "兴趣", pinyin: "xìngqù", es: "interés", type: "pinyin" },
+      { hanzi: "京剧", pinyin: "jīngjù", es: "Ópera de Beijing", type: "es" },
+      { hanzi: "马马虎虎", pinyin: "mǎmǎhūhū", es: "más o menos; pasable", type: "pinyin" },
+      { hanzi: "谦虚", pinyin: "qiānxū", es: "modesto; humilde", type: "es" },
+      { hanzi: "那么", pinyin: "nàme", es: "tan", type: "pinyin" },
+      { hanzi: "幅", pinyin: "fú", es: "clasificador de pinturas, etc.", type: "es" },
+      { hanzi: "办法", pinyin: "bànfǎ", es: "manera; método", type: "pinyin" },
+      { hanzi: "远在天边，近在眼前", pinyin: "yuǎn zài tiānbiān, jìn zài yǎnqián", es: "está justo delante de ti", type: "es" },
+      { hanzi: "远", pinyin: "yuǎn", es: "lejos; distante", type: "pinyin" },
+      { hanzi: "近", pinyin: "jìn", es: "cerca; cercano", type: "es" },
+      { hanzi: "眼", pinyin: "yǎn", es: "ojo", type: "pinyin" },
+
+      // 生词表 (二) - 22 words
+      { hanzi: "这些", pinyin: "zhèxiē", es: "estos", type: "es" },
+      { hanzi: "电梯", pinyin: "diàntī", es: "elevador; ascensor", type: "pinyin" },
+      { hanzi: "开玩笑", pinyin: "kāi wánxiào", es: "hacer una broma", type: "es" },
+      { hanzi: "玩笑", pinyin: "wánxiào", es: "broma", type: "pinyin" },
+      { hanzi: "它们", pinyin: "tāmen", es: "ellos; esos (cosas o animales)", type: "es" },
+      { hanzi: "它", pinyin: "tā", es: "ello", type: "pinyin" },
+      { hanzi: "忘", pinyin: "wàng", es: "olvidar", type: "es" },
+      { hanzi: "主要", pinyin: "zhǔyào", es: "principal; primordial", type: "pinyin" },
+      { hanzi: "墨", pinyin: "mò", es: "tinta; tinta china", type: "es" },
+      { hanzi: "油彩", pinyin: "yóucǎi", es: "óleo", type: "pinyin" },
+      { hanzi: "匹", pinyin: "pǐ", es: "clasificador de caballos", type: "es" },
+      { hanzi: "别的", pinyin: "biéde", es: "otro(s)", type: "pinyin" },
+      { hanzi: "好像", pinyin: "hǎoxiàng", es: "parece que; como si", type: "es" },
+      { hanzi: "像", pinyin: "xiàng", es: "ser como; parecer", type: "pinyin" },
+      { hanzi: "往", pinyin: "wǎng", es: "hacia", type: "es" },
+      { hanzi: "虾", pinyin: "xiā", es: "camarón", type: "pinyin" },
+      { hanzi: "那些", pinyin: "nàxiē", es: "esos", type: "es" },
+      { hanzi: "书法", pinyin: "shūfǎ", es: "caligrafía", type: "pinyin" },
+      { hanzi: "但是", pinyin: "dànshì", es: "pero", type: "es" },
+      { hanzi: "介绍", pinyin: "jièshào", es: "presentarse; introducir", type: "pinyin" },
+      { hanzi: "徐悲鸿", pinyin: "Xú Bēihóng", es: "Xu Beihong, famoso pintor chino", type: "es" },
+      { hanzi: "齐白石", pinyin: "Qí Báishí", es: "Qi Baishi, famoso pintor chino", type: "pinyin" }
+    ];
+
+    const TOTAL_WORDS = ALL_54_WORDS.length; // 54
+    const QUESTION_TIME_LIMIT = 10.0;
+    const DWELL_MS = 2000;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 40;
+
+    const HAND_CONNECTIONS = [
+      [0, 1], [1, 2], [2, 3], [3, 4],
+      [0, 5], [5, 6], [6, 7], [7, 8],
+      [5, 9], [9, 10], [10, 11], [11, 12],
+      [9, 13], [13, 14], [14, 15], [15, 16],
+      [13, 17], [17, 18], [18, 19], [19, 20],
+      [0, 17]
+    ];
+
+    /**
+     * =========================================================================
+     * 2. GLOBAL STATE
+     * =========================================================================
+     */
+    const state = {
+      screen: "start",
+      muted: false,
+      fallbackMode: false,
+
+      // Camera & MediaPipe
+      cameraActive: false,
+      cameraStream: null,
+      mpHands: null,
+      mpBusy: false,
+      latestLandmarks: [],
+      pointer: { x: -200, y: -200, active: false },
+
+      // Quiz State
+      quiz: {
+        playerName: "同学",
+        questions: [],
+        qIndex: 0,
+        correctCount: 0,
+        score100: 0,
+        totalTime: 0,
+        qStartTime: 0,
+        remainingTime: QUESTION_TIME_LIMIT,
+        locked: false,
+        finished: false,
+        hoveredOpt: -1,
+        dwellStart: 0,
+        dwellProgress: 0,
+        missedWords: []
+      }
+    };
+
+    const videoEl = document.getElementById("webcam-video");
+    const lmCanvas = document.getElementById("landmark-canvas");
+    const lmCtx = lmCanvas.getContext("2d");
+    const cursorEl = document.getElementById("palm-cursor");
+    const cursorRing = document.getElementById("palm-cursor-ring");
+
+    /**
+     * =========================================================================
+     * 3. WEB AUDIO API SOUND EFFECTS
+     * =========================================================================
+     */
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(kind) {
+      if (state.muted) return;
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+        if (kind === "tick") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.055);
+        } else if (kind === "correct") {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + i * 0.055);
+            gain.gain.setValueAtTime(0.14, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.055); osc.stop(now + i * 0.055 + 0.24);
+          });
+        } else if (kind === "wrong" || kind === "timeout") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(135, now + 0.25);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (kind === "countdown") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (kind === "go") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (kind === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + i * 0.1);
+            gain.gain.setValueAtTime(0.15, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.42);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * 4. UTILITIES: TOAST, CLIPBOARD, SHUFFLE, QUESTION GENERATOR
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("opacity-0"), 3000);
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function calcScore100(correctCount) {
+      return Math.round((correctCount / TOTAL_WORDS) * 100);
+    }
+
+    function buildAll54Questions() {
+      const words = shuffle(ALL_54_WORDS);
+      return words.map(word => {
+        const isEs = word.type === "es";
+        const correctVal = isEs ? word.es : word.pinyin;
+
+        const distractorPool = shuffle(ALL_54_WORDS.filter(w => {
+          const val = isEs ? w.es : w.pinyin;
+          return w.hanzi !== word.hanzi && val !== correctVal;
+        }));
+
+        const distractors = [];
+        const used = new Set([correctVal]);
+        for (const candidate of distractorPool) {
+          const val = isEs ? candidate.es : candidate.pinyin;
+          if (!used.has(val)) {
+            used.add(val);
+            distractors.push(val);
+            if (distractors.length === 2) break;
+          }
+        }
+
+        const options = shuffle([
+          { text: correctVal, isCorrect: true },
+          { text: distractors[0], isCorrect: false },
+          { text: distractors[1], isCorrect: false }
+        ]);
+
+        return {
+          hanzi: word.hanzi,
+          pinyin: word.pinyin,
+          es: word.es,
+          type: word.type,
+          badge: isEs
+            ? "🇪🇸 选出正确的西语意思 / Elige el significado en español"
+            : "🔤 选出正确的拼音 / Elige el pinyin correcto",
+          options
+        };
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 5. SCREEN NAVIGATION & CAMERA CLEANUP
+     * =========================================================================
+     */
+    const ALL_SCREENS = ["start", "quiz", "result"];
+
+    function showScreen(name) {
+      state.screen = name;
+      ALL_SCREENS.forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.toggle("hidden-screen", s !== name);
+      });
+
+      const isQuiz = name === "quiz";
+      document.getElementById("btn-toggle-control").classList.toggle("hidden", !isQuiz);
+
+      if (!isQuiz) {
+        cursorEl.classList.remove("visible");
+        lmCtx.clearRect(0, 0, lmCanvas.width, lmCanvas.height);
+      }
+    }
+
+    function stopWebcam() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(t => t.stop());
+        state.cameraStream = null;
+      }
+      videoEl.srcObject = null;
+      videoEl.classList.remove("active");
+      state.cameraActive = false;
+      state.latestLandmarks = [];
+      lmCtx.clearRect(0, 0, lmCanvas.width, lmCanvas.height);
+    }
+
+    function goHome() {
+      stopWebcam();
+      state.quiz.locked = true;
+      state.quiz.finished = true;
+      document.getElementById("overlay-countdown").classList.add("hidden-screen");
+      document.getElementById("modal-camera-error").classList.add("hidden-screen");
+      document.getElementById("status-dot").className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
+      document.getElementById("status-text").textContent = "第15课 单人 AR 词汇总复习 (54词 · 100分制) / Lección 15";
+      showScreen("start");
+    }
+
+    /**
+     * =========================================================================
+     * 6. WEBCAM + MEDIAPIPE HANDS + FALLBACK CONTROL
+     * =========================================================================
+     */
+    async function startCamera() {
+      if (state.fallbackMode) return false;
+      if (state.cameraActive) {
+        videoEl.classList.add("active");
+        return true;
+      }
+
+      document.getElementById("status-text").textContent = "正在开启摄像头... / Activando cámara...";
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+          audio: false
+        });
+        state.cameraStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        videoEl.classList.add("active");
+
+        if (!state.mpHands && typeof Hands !== "undefined") {
+          state.mpHands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+          });
+          state.mpHands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.6,
+            minTrackingConfidence: 0.5
+          });
+          state.mpHands.onResults(onHandsResults);
+        }
+
+        state.cameraActive = true;
+        document.getElementById("modal-camera-error").classList.add("hidden-screen");
+        document.getElementById("status-dot").className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0";
+        document.getElementById("status-text").textContent = "AR 摄像头追踪中 / Cámara AR Activa";
+        updateControlToggleUI();
+        return true;
+      } catch (err) {
+        console.warn("Camera error:", err);
+        state.cameraActive = false;
+        const reasonMap = {
+          NotReadableError: "摄像头可能正被 Zoom / Teams / 腾讯会议占用 (Cámara ocupada por videollamada)",
+          NotAllowedError: "浏览器未获得摄像头权限 (Permiso de cámara denegado)",
+          NotFoundError: "未检测到摄像头设备 (No se encontró cámara)"
+        };
+        document.getElementById("cam-err-reason").textContent = reasonMap[err.name] || `错误详情 / Detalle: ${err.name || "Camera unavailable"}`;
+        document.getElementById("modal-camera-error").classList.remove("hidden-screen");
+        return false;
+      }
+    }
+
+    function onHandsResults(results) {
+      if (state.fallbackMode) return;
+      const list = results.multiHandLandmarks || [];
+      state.latestLandmarks = list;
+
+      if (list.length > 0) {
+        const lm = list[0];
+        // Palm center = midpoint of wrist (0) and middle finger MCP (9)
+        const cx = (lm[0].x + lm[9].x) / 2;
+        const cy = (lm[0].y + lm[9].y) / 2;
+        const screenX = (1 - cx) * window.innerWidth;
+        const screenY = cy * window.innerHeight;
+
+        if (!state.pointer.active) {
+          state.pointer.x = screenX;
+          state.pointer.y = screenY;
+        } else {
+          state.pointer.x += (screenX - state.pointer.x) * 0.42;
+          state.pointer.y += (screenY - state.pointer.y) * 0.42;
+        }
+        state.pointer.active = true;
+      } else {
+        state.pointer.active = false;
+      }
+    }
+
+    function setFallbackMode(enabled) {
+      state.fallbackMode = enabled;
+      if (enabled) {
+        stopWebcam();
+        document.getElementById("modal-camera-error").classList.add("hidden-screen");
+        document.getElementById("status-dot").className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
+        document.getElementById("status-text").textContent = "鼠标/触屏/键盘模式 / Modo Ratón y Teclado";
+      } else {
+        state.pointer.active = false;
+        startCamera();
+      }
+      updateControlToggleUI();
+    }
+
+    function updateControlToggleUI() {
+      const btn = document.getElementById("btn-toggle-control");
+      btn.textContent = state.fallbackMode
+        ? "📷 切回AR摄像头 / Cámara AR"
+        : "🖱️ 鼠标/键盘 / Ratón y Teclado";
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      if (!state.fallbackMode || state.screen !== "quiz") return;
+      state.pointer = { x: e.clientX, y: e.clientY, active: true };
+    });
+
+    [0, 1, 2].forEach(idx => {
+      document.getElementById(`quiz-opt-${idx}`).addEventListener("click", () => {
+        if (state.fallbackMode && state.screen === "quiz" && !state.quiz.locked) {
+          submitAnswer(idx);
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!state.fallbackMode || state.screen !== "quiz" || state.quiz.locked) return;
+      if (e.key === "1") submitAnswer(0);
+      else if (e.key === "2") submitAnswer(1);
+      else if (e.key === "3") submitAnswer(2);
+    });
+
+    /**
+     * =========================================================================
+     * 7. SINGLE-PLAYER 54-WORD QUIZ ENGINE (100-POINT SCALE)
+     * =========================================================================
+     */
+    async function beginReview(useFallback) {
+      ensureAudio();
+      state.quiz.playerName = document.getElementById("player-name-input").value.trim() || "同学";
+      state.fallbackMode = useFallback;
+
+      if (useFallback) {
+        setFallbackMode(true);
+      } else {
+        showScreen("quiz");
+        const ok = await startCamera();
+        if (!ok) {
+          // Wait for user to retry or switch to fallback inside modal
+          prepareQuizData();
+          return;
+        }
+      }
+      startQuizWithCountdown();
+    }
+
+    function prepareQuizData() {
+      const qz = state.quiz;
+      qz.questions = buildAll54Questions();
+      qz.qIndex = 0;
+      qz.correctCount = 0;
+      qz.score100 = 0;
+      qz.totalTime = 0;
+      qz.locked = true;
+      qz.finished = false;
+      qz.missedWords = [];
+
+      document.getElementById("quiz-player-name").textContent = qz.playerName;
+      document.getElementById("quiz-qtotal").textContent = TOTAL_WORDS;
+      document.getElementById("quiz-correct").textContent = "0";
+      document.getElementById("quiz-score-100").textContent = "0";
+
+      showScreen("quiz");
+      renderQuestion(0);
+      qz.locked = true;
+    }
+
+    function startQuizWithCountdown() {
+      prepareQuizData();
+      const overlay = document.getElementById("overlay-countdown");
+      const numEl = document.getElementById("countdown-number");
+      overlay.classList.remove("hidden-screen");
+
+      const seq = ["3", "2", "1", "GO!"];
+      let step = 0;
+
+      function nextStep() {
+        if (state.screen !== "quiz") {
+          overlay.classList.add("hidden-screen");
+          return;
+        }
+        if (step >= seq.length) {
+          overlay.classList.add("hidden-screen");
+          state.quiz.locked = false;
+          state.quiz.qStartTime = performance.now();
+          return;
+        }
+        numEl.textContent = seq[step];
+        numEl.classList.remove("countdown-pop");
+        void numEl.offsetWidth;
+        numEl.classList.add("countdown-pop");
+        playSound(seq[step] === "GO!" ? "go" : "countdown");
+        step++;
+        setTimeout(nextStep, step === seq.length ? 550 : 800);
+      }
+      nextStep();
+    }
+
+    function renderQuestion(idx) {
+      const qz = state.quiz;
+      const q = qz.questions[idx];
+      qz.qIndex = idx;
+      qz.locked = false;
+      qz.qStartTime = performance.now();
+      qz.remainingTime = QUESTION_TIME_LIMIT;
+      resetDwell();
+
+      document.getElementById("quiz-qnum").textContent = idx + 1;
+      document.getElementById("quiz-type-badge").textContent = q.badge;
+
+      const hanziEl = document.getElementById("quiz-hanzi");
+      hanziEl.textContent = q.hanzi;
+      hanziEl.className = q.hanzi.length >= 6
+        ? "text-3xl sm:text-5xl font-black text-white tracking-wide drop-shadow-lg my-2"
+        : "text-5xl sm:text-7xl font-black text-white tracking-wider drop-shadow-lg my-1";
+
+      const fb = document.getElementById("quiz-feedback");
+      fb.textContent = state.fallbackMode
+        ? "🖱️ 鼠标悬停2秒 / 点击 / 按键盘 1-2-3 答题"
+        : "✋ 掌心悬停 2.0 秒锁定 / Mantén tu mano 2.0s sobre la opción";
+      fb.className = "h-6 mt-1 text-xs sm:text-base font-bold text-slate-300";
+
+      q.options.forEach((opt, i) => {
+        const card = document.getElementById(`quiz-opt-${i}`);
+        card.classList.remove("hovered", "correct", "wrong");
+        document.getElementById(`quiz-text-${i}`).textContent = opt.text;
+        document.getElementById(`quiz-fill-${i}`).style.width = "0%";
+        document.getElementById(`quiz-bar-${i}`).style.width = "0%";
+      });
+    }
+
+    function resetDwell() {
+      const qz = state.quiz;
+      qz.hoveredOpt = -1;
+      qz.dwellStart = 0;
+      qz.dwellProgress = 0;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`quiz-opt-${i}`).classList.remove("hovered");
+        document.getElementById(`quiz-fill-${i}`).style.width = "0%";
+        document.getElementById(`quiz-bar-${i}`).style.width = "0%";
+      }
+    }
+
+    function submitAnswer(selectedIdx) {
+      const qz = state.quiz;
+      if (qz.locked || qz.finished) return;
+      qz.locked = true;
+
+      const q = qz.questions[qz.qIndex];
+      const now = performance.now();
+      const elapsed = selectedIdx === -1
+        ? QUESTION_TIME_LIMIT
+        : Math.min(QUESTION_TIME_LIMIT, (now - qz.qStartTime) / 1000);
+
+      qz.totalTime += elapsed;
+      qz.dwellProgress = 0;
+
+      const correctIdx = q.options.findIndex(o => o.isCorrect);
+      const isTimeout = selectedIdx === -1;
+      const isCorrect = !isTimeout && q.options[selectedIdx].isCorrect;
+      const fb = document.getElementById("quiz-feedback");
+      let delayMs = 600;
+
+      if (isTimeout) {
+        delayMs = 700;
+        playSound("timeout");
+        fb.textContent = "⏰ 时间到！自动进入下一题 / ¡Tiempo agotado!";
+        fb.className = "h-6 mt-1 text-xs sm:text-base font-black text-rose-400";
+        if (correctIdx >= 0) document.getElementById(`quiz-opt-${correctIdx}`).classList.add("correct");
+        qz.missedWords.push({ hanzi: q.hanzi, pinyin: q.pinyin, es: q.es, reason: "超时 / Tiempo" });
+      } else if (isCorrect) {
+        qz.correctCount += 1;
+        qz.score100 = calcScore100(qz.correctCount);
+        document.getElementById("quiz-correct").textContent = qz.correctCount;
+        document.getElementById("quiz-score-100").textContent = qz.score100;
+        document.getElementById(`quiz-opt-${selectedIdx}`).classList.add("correct");
+        playSound("correct");
+        fb.textContent = `✅ 回答正确！当前 ${qz.score100} 分 / ¡Correcto!`;
+        fb.className = "h-6 mt-1 text-xs sm:text-base font-black text-emerald-400";
+      } else {
+        document.getElementById(`quiz-opt-${selectedIdx}`).classList.add("wrong");
+        if (correctIdx >= 0) document.getElementById(`quiz-opt-${correctIdx}`).classList.add("correct");
+        playSound("wrong");
+        fb.textContent = "❌ 答错了 / Incorrecto";
+        fb.className = "h-6 mt-1 text-xs sm:text-base font-black text-rose-400";
+        qz.missedWords.push({ hanzi: q.hanzi, pinyin: q.pinyin, es: q.es, reason: "错选 / Error" });
+      }
+
+      const isLast = qz.qIndex + 1 >= qz.questions.length;
+      setTimeout(() => {
+        if (state.screen !== "quiz") return;
+        if (!isLast) {
+          renderQuestion(qz.qIndex + 1);
+        } else {
+          finishReview();
+        }
+      }, delayMs);
+    }
+
+    function finishReview() {
+      const qz = state.quiz;
+      qz.finished = true;
+      resetDwell();
+      playSound("win");
+
+      qz.score100 = calcScore100(qz.correctCount);
+      const acc = Math.round((qz.correctCount / TOTAL_WORDS) * 100);
+
+      let emoji = "🏆";
+      let title = "太棒了！第15课全部 54 词复习完成！";
+      if (qz.score100 < 60) {
+        emoji = "💪";
+        title = "加油！再多复习一遍错题吧！";
+      } else if (qz.score100 < 85) {
+        emoji = "👏";
+        title = "干得好！第15课生词复习完成！";
+      }
+
+      document.getElementById("res-emoji").textContent = emoji;
+      document.getElementById("res-title").textContent = title;
+      document.getElementById("res-score-100").textContent = qz.score100;
+      document.getElementById("res-name").textContent = qz.playerName;
+      document.getElementById("res-correct").textContent = `${qz.correctCount} / ${TOTAL_WORDS}`;
+      document.getElementById("res-acc").textContent = `${acc}%`;
+      document.getElementById("res-time").textContent = `${qz.totalTime.toFixed(1)}s`;
+
+      // Render missed words review list if any
+      const missedBox = document.getElementById("res-missed-box");
+      const missedList = document.getElementById("res-missed-list");
+      if (qz.missedWords.length > 0) {
+        missedBox.classList.remove("hidden");
+        document.getElementById("res-missed-count").textContent = qz.missedWords.length;
+        missedList.innerHTML = "";
+        qz.missedWords.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-800";
+          row.innerHTML = `
+            <div>
+              <span class="font-black text-white text-sm">${item.hanzi}</span>
+              <span class="text-amber-300 font-bold ml-2">${item.pinyin}</span>
+            </div>
+            <div class="text-slate-300">${item.es}</div>
+          `;
+          missedList.appendChild(row);
+        });
+      } else {
+        missedBox.classList.add("hidden");
+      }
+
+      showScreen("result");
+    }
+
+    /**
+     * =========================================================================
+     * 8. ANIMATION LOOP: MEDIAPIPE SEND, SKELETON DRAW, 2s DWELL & 10s TIMER
+     * =========================================================================
+     */
+    function resizeCanvas() {
+      lmCanvas.width = window.innerWidth;
+      lmCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function drawHandSkeleton() {
+      lmCtx.clearRect(0, 0, lmCanvas.width, lmCanvas.height);
+      if (state.fallbackMode || state.latestLandmarks.length === 0 || state.screen !== "quiz") return;
+
+      const w = lmCanvas.width;
+      const h = lmCanvas.height;
+      const lm = state.latestLandmarks[0];
+
+      lmCtx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      lmCtx.lineWidth = 2.5;
+      lmCtx.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) {
+        lmCtx.moveTo((1 - lm[a].x) * w, lm[a].y * h);
+        lmCtx.lineTo((1 - lm[b].x) * w, lm[b].y * h);
+      }
+      lmCtx.stroke();
+
+      lmCtx.fillStyle = "rgba(254, 240, 138, 0.85)";
+      for (let i = 0; i < lm.length; i++) {
+        lmCtx.beginPath();
+        lmCtx.arc((1 - lm[i].x) * w, lm[i].y * h, 3, 0, Math.PI * 2);
+        lmCtx.fill();
+      }
+    }
+
+    function updateCursorVisual(progress) {
+      if (state.screen === "quiz" && state.pointer.active) {
+        cursorEl.classList.add("visible");
+        cursorEl.style.transform = `translate3d(${state.pointer.x}px, ${state.pointer.y}px, 0)`;
+        cursorRing.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - progress)).toFixed(2);
+      } else {
+        cursorEl.classList.remove("visible");
+      }
+    }
+
+    function tickQuiz(now) {
+      const qz = state.quiz;
+      if (qz.locked || qz.finished) {
+        updateCursorVisual(0);
+        return;
+      }
+
+      // 1. 10-second countdown
+      const elapsed = (now - qz.qStartTime) / 1000;
+      qz.remainingTime = Math.max(0, QUESTION_TIME_LIMIT - elapsed);
+      const timerEl = document.getElementById("quiz-timer");
+      timerEl.textContent = qz.remainingTime.toFixed(1);
+      document.getElementById("quiz-timer-bar").style.width = `${(qz.remainingTime / QUESTION_TIME_LIMIT) * 100}%`;
+      timerEl.classList.toggle("text-rose-400", qz.remainingTime <= 3);
+
+      if (qz.remainingTime <= 0) {
+        submitAnswer(-1);
+        return;
+      }
+
+      // 2. Hit test against A, B, C option cards
+      let hitIdx = -1;
+      if (state.pointer.active) {
+        for (let i = 0; i < 3; i++) {
+          const rect = document.getElementById(`quiz-opt-${i}`).getBoundingClientRect();
+          if (
+            state.pointer.x >= rect.left && state.pointer.x <= rect.right &&
+            state.pointer.y >= rect.top && state.pointer.y <= rect.bottom
+          ) {
+            hitIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (hitIdx !== -1) {
+        if (qz.hoveredOpt !== hitIdx) {
+          resetDwell();
+          qz.hoveredOpt = hitIdx;
+          qz.dwellStart = now;
+          document.getElementById(`quiz-opt-${hitIdx}`).classList.add("hovered");
+          playSound("tick");
+        } else {
+          qz.dwellProgress = Math.min(1, (now - qz.dwellStart) / DWELL_MS);
+          const pct = `${(qz.dwellProgress * 100).toFixed(1)}%`;
+          document.getElementById(`quiz-fill-${hitIdx}`).style.width = pct;
+          document.getElementById(`quiz-bar-${hitIdx}`).style.width = pct;
+
+          if (qz.dwellProgress >= 1) {
+            submitAnswer(hitIdx);
+          }
+        }
+      } else if (qz.hoveredOpt !== -1) {
+        resetDwell();
+      }
+
+      updateCursorVisual(qz.dwellProgress);
+    }
+
+    function mainLoop(now) {
+      if (state.cameraActive && !state.fallbackMode && state.mpHands && !state.mpBusy && videoEl.readyState >= 2) {
+        state.mpBusy = true;
+        state.mpHands.send({ image: videoEl })
+          .catch(() => {})
+          .finally(() => { state.mpBusy = false; });
+      }
+
+      drawHandSkeleton();
+
+      if (state.screen === "quiz") {
+        tickQuiz(now);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 9. EVENT LISTENERS
+     * =========================================================================
+     */
+    document.getElementById("btn-go-home").addEventListener("click", goHome);
+
+    document.getElementById("btn-toggle-mute").addEventListener("click", (e) => {
+      state.muted = !state.muted;
+      e.target.textContent = state.muted ? "🔇 静音 / Silencio" : "🔊 音效 / Sonido";
+    });
+
+    document.getElementById("btn-toggle-control").addEventListener("click", () => {
+      setFallbackMode(!state.fallbackMode);
+      showToast(state.fallbackMode
+        ? "已切换：鼠标悬停2秒 / 点击 / 键盘 1-2-3 答题"
+        : "已切换：AR 摄像头手掌追踪模式");
+    });
+
+    document.getElementById("btn-start-ar").addEventListener("click", () => beginReview(false));
+    document.getElementById("btn-start-fallback").addEventListener("click", () => beginReview(true));
+
+    document.getElementById("btn-copy-result").addEventListener("click", () => {
+      const qz = state.quiz;
+      const acc = Math.round((qz.correctCount / TOTAL_WORDS) * 100);
+      const summary =
+        `🎨 第15课《中国画跟油画不一样》AR 复习战绩\n` +
+        `👤 姓名: ${qz.playerName}\n` +
+        `💯 总分: ${qz.score100} / 100 分\n` +
+        `✅ 答对: ${qz.correctCount} / ${TOTAL_WORDS} 题 (${acc}%)\n` +
+        `⏱️ 总用时: ${qz.totalTime.toFixed(1)}s`;
+      copyTextToClipboard(summary);
+      showToast("✅ 战绩已复制！请粘贴发给老师 / ¡Resultado copiado!");
+    });
+
+    document.getElementById("btn-res-again").addEventListener("click", () => {
+      startQuizWithCountdown();
+    });
+    document.getElementById("btn-res-home").addEventListener("click", goHome);
+
+    // Camera Error Modal Actions
+    document.getElementById("btn-retry-camera").addEventListener("click", async () => {
+      state.fallbackMode = false;
+      const ok = await startCamera();
+      if (ok) startQuizWithCountdown();
+    });
+    document.getElementById("btn-use-fallback").addEventListener("click", () => {
+      setFallbackMode(true);
+      startQuizWithCountdown();
+    });
+
+    window.onload = () => {
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
