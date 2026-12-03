@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第15课《中国画跟油画不一样》单人 AR 生词总复习 (100分制) | Repaso AR Lección 15</title>
+  <title>第15课《中国画跟油画不一样》AR 互动总复习 (100分制) | Repaso AR Lección 15</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- MediaPipe Hands -->
@@ -96,6 +96,25 @@
     .art-gold-border {
       border: 1.5px solid rgba(251, 191, 36, 0.48);
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+    }
+
+    /* Theme selector cards */
+    .theme-btn {
+      background: rgba(30, 36, 54, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      transition: all 0.18s ease;
+    }
+    .theme-btn:hover {
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #fef3c7;
+      transform: translateY(-1px);
+    }
+    .theme-btn.active {
+      background: linear-gradient(180deg, rgba(120, 88, 32, 0.42), rgba(56, 46, 34, 0.72));
+      border-color: #fbbf24;
+      color: #fde68a;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.35), inset 0 0 12px rgba(251, 191, 36, 0.16);
     }
 
     /* AR Option Cards */
@@ -215,7 +234,7 @@
       </button>
       <div class="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-300 truncate">
         <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-        <span id="status-text" class="truncate">第15课 单人 AR 词汇总复习 (54词 · 100分制) / Lección 15</span>
+        <span id="status-text" class="truncate">第15课《中国画跟油画不一样》AR 互动总复习 / Lección 15</span>
       </div>
     </div>
 
@@ -234,63 +253,89 @@
     提示信息 / Aviso
   </div>
 
-  <!-- ==================== SCREEN 1: SINGLE-PLAYER START ==================== -->
-  <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-6 pt-16 overflow-y-auto custom-scroll">
-    <div class="glass-panel art-gold-border rounded-3xl p-6 sm:p-8 w-full max-w-2xl my-auto text-center">
-      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1 rounded-full bg-rose-950/80 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold mb-3">
+  <!-- ==================== SCREEN 1: START & THEME SELECTOR ==================== -->
+  <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 pt-16 overflow-y-auto custom-scroll">
+    <div class="glass-panel art-gold-border rounded-3xl p-5 sm:p-7 w-full max-w-3xl my-auto text-center">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1 rounded-full bg-rose-950/80 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold mb-2.5">
         <span>🎨 第15课《中国画跟油画不一样》</span>
         <span>·</span>
-        <span>Lección 15 · 单人总复习</span>
+        <span>Lección 15 · AR 互动大闯关</span>
       </div>
 
-      <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-amber-300 to-blue-400 mb-2">
-        AR 手势生词挑战赛
+      <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-amber-300 to-blue-400 mb-1">
+        AR 手势综合复习挑战赛
       </h1>
-      <p class="text-amber-100/90 font-bold text-sm sm:text-base mb-5">
-        Repaso Individual de Vocabulario con Realidad Aumentada (AR)
+      <p class="text-amber-100/85 font-bold text-xs sm:text-sm mb-4">
+        Repaso de Vocabulario, Gramática y Texto con Realidad Aumentada (AR)
       </p>
 
-      <!-- Rules Summary Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6 text-center">
-        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
-          <div class="text-xl mb-0.5">📚</div>
-          <div class="text-sm font-black text-amber-300">全部 54 词</div>
-          <div class="text-[11px] text-slate-400">54 palabras</div>
+      <!-- Theme Selector Panel (matching screenshot) -->
+      <div class="bg-slate-900/80 border border-slate-700/85 rounded-2xl p-3.5 sm:p-4 text-left mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="text-sm sm:text-base font-black text-amber-300">
+            1. 选择挑战题库 (Tema)
+          </div>
+          <span id="theme-count-pill" class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 text-[11px] font-bold">
+            共 30 题 · 100分制
+          </span>
         </div>
-        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
-          <div class="text-xl mb-0.5">💯</div>
-          <div class="text-sm font-black text-emerald-300">满分 100 分</div>
-          <div class="text-[11px] text-slate-400">Sobre 100 pts</div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" data-theme="all" class="theme-btn active rounded-2xl py-3 px-2.5 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🔥</span><span>全能大乱斗</span>
+          </button>
+          <button type="button" data-theme="vocab" class="theme-btn rounded-2xl py-3 px-2.5 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🔤</span><span>拼音与生词</span>
+          </button>
+          <button type="button" data-theme="grammar" class="theme-btn rounded-2xl py-3 px-2.5 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🧩</span><span>语法与挖空</span>
+          </button>
+          <button type="button" data-theme="culture" class="theme-btn rounded-2xl py-3 px-2.5 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🎭</span><span>课文与文化</span>
+          </button>
         </div>
-        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
-          <div class="text-xl mb-0.5">✋</div>
-          <div class="text-sm font-black text-rose-300">悬停 2.0 秒</div>
-          <div class="text-[11px] text-slate-400">Mantener 2.0s</div>
-        </div>
-        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3">
-          <div class="text-xl mb-0.5">⏱️</div>
-          <div class="text-sm font-black text-cyan-300">每题 10 秒</div>
-          <div class="text-[11px] text-slate-400">10s por pregunta</div>
+
+        <!-- Dynamic Theme Description + Optional Supplementary Words Toggle -->
+        <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300 bg-slate-950/60 rounded-xl px-3 py-2 border border-slate-800">
+          <div id="theme-desc" class="leading-relaxed">
+            🔥 <strong class="text-amber-300">全能大乱斗：</strong>随机抽取 12 词汇 + 9 语法 + 9 课文文化（共 30 题），边玩边全面复习！
+          </div>
+          <label id="vocab-extra-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer shrink-0 text-amber-200 font-bold bg-amber-500/10 border border-amber-400/35 px-2.5 py-1 rounded-lg">
+            <input id="chk-include-extra" type="checkbox" class="accent-amber-400 w-3.5 h-3.5 cursor-pointer" />
+            <span>含21个补充词 (75词)</span>
+          </label>
         </div>
       </div>
 
-      <div class="text-left space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-amber-300 mb-1.5">你的名字 / Tu Nombre</label>
-          <input id="player-name-input" type="text" maxlength="16" placeholder="请输入你的名字 / Escribe tu nombre"
-            class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border-2 border-amber-400/45 focus:border-amber-300 focus:outline-none text-white font-bold text-base" />
+      <!-- Mini Rules Row -->
+      <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+        <div class="bg-slate-900/75 border border-slate-700/70 rounded-xl py-2 px-2">
+          <div class="text-xs sm:text-sm font-black text-emerald-300">💯 满分 100 分</div>
+          <div class="text-[10px] text-slate-400">Sobre 100 pts</div>
         </div>
+        <div class="bg-slate-900/75 border border-slate-700/70 rounded-xl py-2 px-2">
+          <div class="text-xs sm:text-sm font-black text-rose-300">✋ 悬停 2.0 秒</div>
+          <div class="text-[10px] text-slate-400">Mantener 2.0s</div>
+        </div>
+        <div class="bg-slate-900/75 border border-slate-700/70 rounded-xl py-2 px-2">
+          <div class="text-xs sm:text-sm font-black text-cyan-300">⏱️ 每题 10 秒</div>
+          <div class="text-[10px] text-slate-400">10s por pregunta</div>
+        </div>
+      </div>
 
-        <div class="bg-slate-900/75 border border-slate-700/80 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed">
-          <strong class="text-amber-300">📝 答题说明 / Instrucciones：</strong>
-          系统将随机打乱本课全部 <strong class="text-white">54 个主生词</strong>，考察<strong class="text-white">西语意思</strong>或<strong class="text-white">拼音</strong>（每题 3 选 1）。举起手掌让金色圆环在正确选项上停留 <strong class="text-amber-300">2 秒</strong> 即可选中；10 秒内未作答或答题后将自动进入下一题，最后换算为 <strong class="text-emerald-300">100 分制</strong>总成绩并可一键复制战绩！
+      <!-- Name & Start Buttons -->
+      <div class="text-left space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-amber-300 mb-1">2. 你的名字 / Tu Nombre</label>
+          <input id="player-name-input" type="text" maxlength="16" placeholder="请输入你的名字 / Escribe tu nombre"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border-2 border-amber-400/45 focus:border-amber-300 focus:outline-none text-white font-bold text-base" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <button id="btn-start-ar" class="sm:col-span-2 py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-600 via-amber-500 to-blue-600 hover:brightness-110 text-white font-black text-base sm:text-lg shadow-xl border border-white/25 cursor-pointer transition">
-            📷 开启摄像头开始复习 / Iniciar con AR
+          <button id="btn-start-ar" class="sm:col-span-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 via-amber-500 to-blue-600 hover:brightness-110 text-white font-black text-base sm:text-lg shadow-xl border border-white/25 cursor-pointer transition">
+            📷 开启摄像头开始挑战 / Iniciar con AR
           </button>
-          <button id="btn-start-fallback" class="py-4 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-xs sm:text-sm border border-amber-400/40 cursor-pointer transition">
+          <button id="btn-start-fallback" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-xs sm:text-sm border border-amber-400/40 cursor-pointer transition">
             🖱️ 鼠标/键盘模式<br><span class="text-[11px] text-slate-400">Sin cámara</span>
           </button>
         </div>
@@ -304,13 +349,13 @@
     <div class="glass-panel rounded-2xl px-4 py-2.5 border-amber-400/40">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-xs shrink-0">第15课总复习</span>
+          <span id="quiz-theme-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-xs shrink-0">🔥 全能大乱斗</span>
           <span id="quiz-player-name" class="font-black text-base sm:text-lg text-white truncate">同学</span>
         </div>
 
         <div class="flex items-center gap-3 sm:gap-5 shrink-0">
           <div class="text-xs sm:text-sm font-bold text-slate-300">
-            进度 <span id="quiz-qnum" class="text-white text-base sm:text-xl font-black tabular-nums">1</span>/<span id="quiz-qtotal">54</span>
+            进度 <span id="quiz-qnum" class="text-white text-base sm:text-xl font-black tabular-nums">1</span>/<span id="quiz-qtotal">30</span>
           </div>
           <div class="text-xs sm:text-sm font-bold text-emerald-300">
             答对 <span id="quiz-correct" class="text-base sm:text-xl font-black tabular-nums">0</span>
@@ -330,45 +375,46 @@
     </div>
 
     <!-- Center Question Card -->
-    <div class="glass-panel art-gold-border rounded-3xl px-5 py-4 sm:py-6 my-3 text-center">
-      <div id="quiz-type-badge" class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs sm:text-base font-black mb-2">
+    <div class="glass-panel art-gold-border rounded-3xl px-5 py-4 sm:py-5 my-2.5 text-center flex flex-col justify-center">
+      <div id="quiz-type-badge" class="inline-block self-center px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-black mb-2">
         🇪🇸 选出正确的西语意思 / Elige el significado en español
       </div>
       <div id="quiz-hanzi" class="text-5xl sm:text-7xl font-black text-white tracking-wider drop-shadow-lg my-1">
         中国画
       </div>
-      <div id="quiz-feedback" class="h-6 mt-1 text-xs sm:text-base font-bold text-slate-300">
+      <div id="quiz-subprompt" class="hidden text-xs sm:text-sm font-bold text-amber-200/90 mt-1"></div>
+      <div id="quiz-feedback" class="min-h-[24px] mt-1.5 text-xs sm:text-sm font-bold text-slate-300">
         ✋ 掌心悬停 2.0 秒锁定 / Mantén tu mano 2.0s sobre la opción
       </div>
     </div>
 
     <!-- Bottom 3 Large Spaced Option Cards (A, B, C) -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 flex-1 max-h-[38vh] min-h-[180px]">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 flex-1 max-h-[38vh] min-h-[175px]">
       <!-- Option A -->
-      <div id="quiz-opt-0" data-idx="0" class="option-card rounded-3xl p-4 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
+      <div id="quiz-opt-0" data-idx="0" class="option-card rounded-3xl p-3.5 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
         <div id="quiz-fill-0" class="dwell-fill"></div>
         <div id="quiz-bar-0" class="dwell-bar"></div>
-        <span class="relative z-10 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-xl sm:text-2xl text-white shadow-lg shrink-0">A</span>
+        <span class="relative z-10 w-10 h-10 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-lg sm:text-2xl text-white shadow-lg shrink-0">A</span>
         <span id="quiz-text-0" class="relative z-10 text-lg sm:text-2xl font-extrabold text-white leading-snug break-words">-</span>
-        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-1">键盘快捷键 [1]</span>
+        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-0.5">键盘快捷键 [1]</span>
       </div>
 
       <!-- Option B -->
-      <div id="quiz-opt-1" data-idx="1" class="option-card rounded-3xl p-4 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
+      <div id="quiz-opt-1" data-idx="1" class="option-card rounded-3xl p-3.5 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
         <div id="quiz-fill-1" class="dwell-fill"></div>
         <div id="quiz-bar-1" class="dwell-bar"></div>
-        <span class="relative z-10 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-xl sm:text-2xl text-white shadow-lg shrink-0">B</span>
+        <span class="relative z-10 w-10 h-10 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-lg sm:text-2xl text-white shadow-lg shrink-0">B</span>
         <span id="quiz-text-1" class="relative z-10 text-lg sm:text-2xl font-extrabold text-white leading-snug break-words">-</span>
-        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-1">键盘快捷键 [2]</span>
+        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-0.5">键盘快捷键 [2]</span>
       </div>
 
       <!-- Option C -->
-      <div id="quiz-opt-2" data-idx="2" class="option-card rounded-3xl p-4 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
+      <div id="quiz-opt-2" data-idx="2" class="option-card rounded-3xl p-3.5 sm:p-5 flex md:flex-col items-center justify-start md:justify-center gap-3 text-left md:text-center cursor-pointer">
         <div id="quiz-fill-2" class="dwell-fill"></div>
         <div id="quiz-bar-2" class="dwell-bar"></div>
-        <span class="relative z-10 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-xl sm:text-2xl text-white shadow-lg shrink-0">C</span>
+        <span class="relative z-10 w-10 h-10 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-amber-400 to-rose-600 border-2 border-white/70 flex items-center justify-center font-black text-lg sm:text-2xl text-white shadow-lg shrink-0">C</span>
         <span id="quiz-text-2" class="relative z-10 text-lg sm:text-2xl font-extrabold text-white leading-snug break-words">-</span>
-        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-1">键盘快捷键 [3]</span>
+        <span class="relative z-10 hidden md:inline-block text-[11px] font-bold text-slate-400 mt-0.5">键盘快捷键 [3]</span>
       </div>
     </div>
   </section>
@@ -377,11 +423,14 @@
   <section id="screen-result" class="fixed inset-0 z-40 hidden-screen flex items-center justify-center p-3 sm:p-5 pt-16 bg-slate-950/80 backdrop-blur-md overflow-y-auto custom-scroll">
     <div class="glass-panel art-gold-border rounded-3xl p-6 sm:p-8 w-full max-w-2xl my-auto text-center">
       <div id="res-emoji" class="text-5xl mb-2">🏆</div>
-      <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-amber-300 mb-1">第15课全部 54 词复习完成！</h2>
-      <p id="res-subtitle" class="text-sm font-bold text-slate-300 mb-5">¡Repaso de las 54 palabras completado!</p>
+      <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-amber-300 mb-1">第15课复习挑战完成！</h2>
+      <p id="res-subtitle" class="text-sm font-bold text-slate-300 mb-4">¡Repaso completado!</p>
 
       <!-- Big 100-Point Banner -->
       <div class="bg-gradient-to-br from-amber-500/20 via-rose-500/15 to-blue-500/20 border-2 border-amber-400/60 rounded-3xl p-4 sm:p-5 mb-5">
+        <div id="res-theme-label" class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-xs font-bold mb-2">
+          🔥 全能大乱斗
+        </div>
         <div class="text-xs font-bold text-amber-200 uppercase tracking-widest mb-1">
           最终总分 / Puntuación Final
         </div>
@@ -397,7 +446,7 @@
       <div class="grid grid-cols-3 gap-3 mb-5">
         <div class="bg-slate-900/90 rounded-2xl p-3 border border-emerald-400/40">
           <div class="text-[11px] text-slate-400">答对题数 / Correctas</div>
-          <div id="res-correct" class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">0 / 54</div>
+          <div id="res-correct" class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">0 / 30</div>
         </div>
         <div class="bg-slate-900/90 rounded-2xl p-3 border border-amber-400/40">
           <div class="text-[11px] text-slate-400">正确率 / Precisión</div>
@@ -419,25 +468,25 @@
             🔄 再挑战一次 / Repetir
           </button>
           <button id="btn-res-home" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-600 cursor-pointer transition">
-            🏠 返回首页 / Inicio
+            🏠 换个题库 / Cambiar Tema
           </button>
         </div>
       </div>
 
-      <!-- Missed Words Review Box -->
+      <!-- Missed Items Review Box -->
       <div id="res-missed-box" class="hidden bg-slate-900/85 border border-rose-500/40 rounded-2xl p-4 text-left">
         <h3 class="text-xs sm:text-sm font-black text-rose-300 mb-2">
-          📌 本次错题巩固 (<span id="res-missed-count">0</span> 词) / Palabras para repasar
+          📌 本次错题巩固 (<span id="res-missed-count">0</span> 题) / Para repasar
         </h3>
-        <div id="res-missed-list" class="max-h-40 overflow-y-auto custom-scroll space-y-1.5 pr-1 text-xs"></div>
+        <div id="res-missed-list" class="max-h-48 overflow-y-auto custom-scroll space-y-2 pr-1 text-xs"></div>
       </div>
     </div>
   </section>
 
   <!-- ==================== OVERLAY: 3-2-1-GO COUNTDOWN ==================== -->
   <div id="overlay-countdown" class="fixed inset-0 z-[75] hidden-screen flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-md text-center px-4">
-    <div class="text-amber-300 font-black text-lg sm:text-2xl tracking-widest mb-2">
-      第15课全部 54 词挑战即将开始 / ¡Prepárate!
+    <div id="countdown-subtitle" class="text-amber-300 font-black text-lg sm:text-2xl tracking-widest mb-2">
+      第15课挑战即将开始 / ¡Prepárate!
     </div>
     <div id="countdown-number" class="text-8xl sm:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-rose-500 drop-shadow-[0_0_45px_rgba(251,191,36,0.8)]">
       3
@@ -476,11 +525,12 @@
   <script>
     /**
      * =========================================================================
-     * 1. EXACT 54-WORD VOCABULARY POOL (Lección 15 生词表 1 & 2, NO extra words)
-     *    27 Spanish-meaning ('es') + 27 Pinyin ('pinyin') = 54 words
+     * 1. LESSON 15 COMPLETE DATA POOLS (100% aligned with Textbook PDF p.111-139)
      * =========================================================================
      */
-    const ALL_54_WORDS = [
+
+    // A. Core 54 Vocabulary Words (生词表 一 & 二)
+    const CORE_54_WORDS = [
       // 生词表 (一) - 32 words
       { hanzi: "美术馆", pinyin: "měishùguǎn", es: "galería de arte", type: "es" },
       { hanzi: "美术", pinyin: "měishù", es: "arte", type: "pinyin" },
@@ -500,7 +550,7 @@
       { hanzi: "家", pinyin: "jiā", es: "sufijo indicando especialista", type: "pinyin" },
       { hanzi: "不敢当", pinyin: "bùgǎndāng", es: "realmente no merezco esto", type: "es" },
       { hanzi: "油画", pinyin: "yóuhuà", es: "pintura al óleo", type: "pinyin" },
-      { hanzi: "油", pinyin: "yóu", es: "aceite", type: "es" },
+      { hanzi: "油", pinyin: "yóu", es: "aceite", type: "pinyin" },
       { hanzi: "对", pinyin: "duì", es: "a; en (estar interesado en)", type: "pinyin" },
       { hanzi: "感兴趣", pinyin: "gǎn xìngqù", es: "estar interesado en", type: "es" },
       { hanzi: "兴趣", pinyin: "xìngqù", es: "interés", type: "pinyin" },
@@ -540,7 +590,430 @@
       { hanzi: "齐白石", pinyin: "Qí Báishí", es: "Qi Baishi, famoso pintor chino", type: "pinyin" }
     ];
 
-    const TOTAL_WORDS = ALL_54_WORDS.length; // 54
+    // B. 21 Supplementary Words (补充词语 p.129)
+    const EXTRA_21_WORDS = [
+      { hanzi: "画布", pinyin: "huàbù", es: "lienzo", type: "es" },
+      { hanzi: "宣纸", pinyin: "xuānzhǐ", es: "papel Xuan", type: "pinyin" },
+      { hanzi: "动漫", pinyin: "dòngmàn", es: "dibujo animado; anime", type: "es" },
+      { hanzi: "刻印章", pinyin: "kè yìnzhāng", es: "grabar un sello", type: "pinyin" },
+      { hanzi: "剪纸", pinyin: "jiǎnzhǐ", es: "papel recortado; recortar papel", type: "es" },
+      { hanzi: "流行歌曲", pinyin: "liúxíng gēqǔ", es: "pop", type: "pinyin" },
+      { hanzi: "摇滚", pinyin: "yáogǔn", es: "rock", type: "es" },
+      { hanzi: "业余", pinyin: "yèyú", es: "(tiempo) libre; aficionado", type: "pinyin" },
+      { hanzi: "哈尔滨", pinyin: "Hā'ěrbīn", es: "Harbin", type: "es" },
+      { hanzi: "香港", pinyin: "Xiānggǎng", es: "Hong Kong", type: "pinyin" },
+      { hanzi: "晴", pinyin: "qíng", es: "soleado", type: "es" },
+      { hanzi: "篇", pinyin: "piān", es: "clasificador de escritos", type: "pinyin" },
+      { hanzi: "日记", pinyin: "rìjì", es: "diario", type: "es" },
+      { hanzi: "教师", pinyin: "jiàoshī", es: "profesor", type: "pinyin" },
+      { hanzi: "跑步", pinyin: "pǎobù", es: "correr", type: "es" },
+      { hanzi: "电子", pinyin: "diànzǐ", es: "electrónico; eléctrico", type: "pinyin" },
+      { hanzi: "游戏", pinyin: "yóuxì", es: "juego", type: "es" },
+      { hanzi: "电子游戏", pinyin: "diànzǐ yóuxì", es: "videojuego", type: "pinyin" },
+      { hanzi: "电视", pinyin: "diànshì", es: "televisión", type: "es" },
+      { hanzi: "运动", pinyin: "yùndòng", es: "deporte / hacer deporte", type: "pinyin" },
+      { hanzi: "所以", pinyin: "suǒyǐ", es: "por eso; por lo tanto", type: "es" }
+    ];
+
+    // C. 24 Grammar & Fill-in-the-blank Questions (语法与挖空)
+    const GRAMMAR_QUESTIONS = [
+      {
+        badge: "🧩 语法挖空 · 比较句 (跟……一样)",
+        prompt: "中国画 ____ 油画一样美。",
+        subprompt: "Completa la oración comparativa de igualdad",
+        correct: "跟",
+        distractors: ["比", "对"],
+        explain: "X + 跟 + Y + 一样 + Adj. 表示两者一样。"
+      },
+      {
+        badge: "🧩 语法挖空 · 比较句 (跟……不一样)",
+        prompt: "我 ____ 他不一样高。",
+        subprompt: "Yo no soy tan alto como él",
+        correct: "跟",
+        distractors: ["比", "往"],
+        explain: "“跟……不一样 + Adj.”表示两者在某方面不同。"
+      },
+      {
+        badge: "🧩 语法挖空 · 正反疑问句",
+        prompt: "你觉得中国画跟油画 ____ ？",
+        subprompt: "¿Son iguales o diferentes?",
+        correct: "一样不一样",
+        distractors: ["一样很美", "比一样"],
+        explain: "比较句的正反疑问句式：X + 跟 + Y + 一样不一样？"
+      },
+      {
+        badge: "🧩 语法挖空 · 比较句 (+ VO)",
+        prompt: "他哥哥跟他一样 ____ 。",
+        subprompt: "A su hermano mayor también le gusta la pintura china",
+        correct: "喜欢中国画",
+        distractors: ["很喜欢吗", "比中国画"],
+        explain: "句型：X + 跟 + Y + 一样 + VO（喜欢中国画）。"
+      },
+      {
+        badge: "🧩 语法挖空 · 省略中心语",
+        prompt: "这幅画跟那幅（画）____ 。",
+        subprompt: "Se omite el segundo “画” cuando es igual",
+        correct: "一样",
+        distractors: ["一样大比", "不一样很"],
+        explain: "相同的中心语“画”可省略：这幅画跟那幅一样。"
+      },
+      {
+        badge: "🧩 连词成句 · 跟……不一样",
+        prompt: "用“他的宿舍 / 不一样 / 大 / 跟我的”组成正确句子：",
+        subprompt: "Forma la oración correcta (Ejercicio 2, p.124)",
+        correct: "他的宿舍跟我的不一样大。",
+        distractors: ["他的宿舍比我的不一样大。", "他的宿舍跟我的大不一样。"],
+        explain: "正确语序：X + 跟 + Y + 不一样 + Adj."
+      },
+      {
+        badge: "🧩 连词成句 · 跟……一样",
+        prompt: "用“她弟弟 / 跟她 / 学得 / 一样好”组成正确句子：",
+        subprompt: "Forma la oración correcta (Ejercicio 2, p.124)",
+        correct: "她弟弟跟她学得一样好。",
+        distractors: ["她弟弟比她一样学得好。", "她弟弟学得一样跟她好。"],
+        explain: "“跟她一样好”作“学得”的程度表达。"
+      },
+      {
+        badge: "🧩 语法挖空 · 用“比”表示比较",
+        prompt: "力波，你总是 ____ 我有办法。",
+        subprompt: "Siempre tienes mejores ideas que yo",
+        correct: "比",
+        distractors: ["跟", "往"],
+        explain: "X + 比 + Y + 动词短语 (FV)：你比我有办法。"
+      },
+      {
+        badge: "🧩 语法挖空 · “比”字句动词短语",
+        prompt: "中国画你比我 ____ 。",
+        subprompt: "Sabes mucho más que yo",
+        correct: "懂得多",
+        distractors: ["一样懂", "很懂得多"],
+        explain: "“比”字句中不能再用“很”，可用“懂得多”。"
+      },
+      {
+        badge: "🧩 句子改写 · 用“比”改写",
+        prompt: "用“比”改写：“宋华跑得快，小云跑得慢。”",
+        subprompt: "Reescribe usando “比” (Ejercicio 1, p.125)",
+        correct: "宋华比小云跑得快。",
+        distractors: ["宋华跟小云一样跑得快。", "小云比宋华跑得快。"],
+        explain: "宋华快、小云慢 → 宋华比小云跑得快。"
+      },
+      {
+        badge: "🧩 句子改写 · 用“比”改写",
+        prompt: "用“比”改写：“姐姐吃得多，妹妹吃得少。”",
+        subprompt: "Reescribe usando “比” (Ejercicio 1, p.125)",
+        correct: "姐姐比妹妹吃得多。",
+        distractors: ["姐姐跟妹妹吃得多。", "姐姐比妹妹吃得很少。"],
+        explain: "姐姐多、妹妹少 → 姐姐比妹妹吃得多。"
+      },
+      {
+        badge: "🧩 语法挖空 · “比”字句",
+        prompt: "演话剧比唱歌 ____ 。",
+        subprompt: "Requiere tiempo para practicar",
+        correct: "需要时间练习",
+        distractors: ["一样需要", "没有意思吗"],
+        explain: "“比”字句带动词短语作谓语（p.124例句）。"
+      },
+      {
+        badge: "🧩 语法挖空 · 时间词 “上 / 下”",
+        prompt: "我 ____ 来晚了，二层的展览没看完。",
+        subprompt: "La vez anterior / pasada",
+        correct: "上次",
+        distractors: ["下次", "这次"],
+        explain: "“上”表示过去时间（anterioridad）：上次。"
+      },
+      {
+        badge: "🧩 语法理解 · 时间词 “上 / 下”",
+        prompt: "“她下个月去上海”中的“下个月”是什么意思？",
+        subprompt: "Orden temporal con “下”",
+        correct: "el próximo mes",
+        distractors: ["el mes pasado", "este mes"],
+        explain: "“下”表示将来（posterioridad）：下个月 = el próximo mes。"
+      },
+      {
+        badge: "🧩 语法理解 · V + 了……了",
+        prompt: "“已经画了十一年了！”句尾的“了”表示什么？",
+        subprompt: "Función del segundo “了”",
+        correct: "现在还在画 (continúa)",
+        distractors: ["以后不画了 (terminó)", "还没开始画 (no empezó)"],
+        explain: "“V + 了 + 时段 + 了”表示动作持续到现在仍在进行。"
+      },
+      {
+        badge: "🧩 语法挖空 · 介词 “对”",
+        prompt: "他 ____ 油画和中国画都不太感兴趣。",
+        subprompt: "Estar interesado en...",
+        correct: "对",
+        distractors: ["往", "比"],
+        explain: "固定搭配：对……感兴趣。"
+      },
+      {
+        badge: "🧩 语法挖空 · 介词 “对”",
+        prompt: "老师 ____ 我们很热情。",
+        subprompt: "El profesor es muy amable con nosotros",
+        correct: "对",
+        distractors: ["用", "往"],
+        explain: "介词短语“对 + 对象”放在形容词/动词前作状语。"
+      },
+      {
+        badge: "🧩 语法挖空 · 介词 “往”",
+        prompt: "那匹马 ____ 咱们这儿跑来了。",
+        subprompt: "Hacia nosotros (dirección)",
+        correct: "往",
+        distractors: ["在", "对"],
+        explain: "“往 + 地点/方向”表示动作的方向；“在”表示动作发生的地点。"
+      },
+      {
+        badge: "🧩 语法挖空 · 介词 “往”",
+        prompt: "前面就是美术馆，请 ____ 里走。",
+        subprompt: "Camina hacia adentro",
+        correct: "往",
+        distractors: ["用", "比"],
+        explain: "课本p.121例句：往里走、往学校去、往北京寄。"
+      },
+      {
+        badge: "🧩 语法挖空 · 用 + O + V(O)",
+        prompt: "中国画主要 ____ 墨和水画。",
+        subprompt: "Método o instrumento: 用 + O + V",
+        correct: "用",
+        distractors: ["往", "对"],
+        explain: "“用 + 工具/方式 + V”表示用某种方式做某事。"
+      },
+      {
+        badge: "🧩 语法选择 · “是不是”问句回答",
+        prompt: "A: 他是不是已经来了？  B(否定回答): ____",
+        subprompt: "Elige la respuesta negativa correcta (p.120)",
+        correct: "他没有来。",
+        distractors: ["不是啊。", "他不是来了。"],
+        explain: "“是不是”问句的否定回答要用原句的否定形式：他没有来。"
+      },
+      {
+        badge: "🧩 语法辨析 · “但是”与“可是”",
+        prompt: "关于“但是”和“可是”，下面哪种说法正确？",
+        subprompt: "Diferencia entre “但是” y “可是” (p.121)",
+        correct: "“可是”多用于口语",
+        distractors: ["“但是”不能用于书面语", "“可是”不能表示转折"],
+        explain: "“但是”用于口语和书面语，“可是”多用于口语。"
+      },
+      {
+        badge: "🧩 语法理解 · A 就是 A",
+        prompt: "“老画家就是老画家”中的“就是”有什么作用？",
+        subprompt: "Uso de la estructura “A 就是 A” (p.122)",
+        correct: "表示强调 (dar énfasis)",
+        distractors: ["表示否定 (negar)", "表示提问 (preguntar)"],
+        explain: "“A 就是 A”中的“就是”用来加强语气、表示强调。"
+      },
+      {
+        badge: "🧩 语法小结 · 句子成分",
+        prompt: "“力波画中国画已经画了十一年了。”中，“十一年”是什么成分？",
+        subprompt: "Los seis elementos básicos (p.127)",
+        correct: "补语 (complemento de duración)",
+        distractors: ["主语 (sujeto)", "定语 (modificador)"],
+        explain: "放在动词后说明动作持续时间的成分叫“补语”（补语时量）。"
+      }
+    ];
+
+    // D. 22 Text, Reading, Characters & Culture Questions (课文与文化)
+    const CULTURE_QUESTIONS = [
+      {
+        badge: "📖 课文理解 (一)",
+        prompt: "丁力波和林娜一大早去哪里参观？",
+        subprompt: "¿A dónde fueron Ding Libo y Lin Na?",
+        correct: "美术馆 (galería de arte)",
+        distractors: ["图书馆 (biblioteca)", "电影院 (cine)"],
+        explain: "课文(一)：他们在美术馆门口，美术馆还没开门呢。"
+      },
+      {
+        badge: "📖 课文理解 (一)",
+        prompt: "林娜非常喜欢中国画，她特别喜欢哪一种？",
+        subprompt: "¿Qué tipo de pintura china le gusta especialmente a Lin Na?",
+        correct: "花鸟画 (flores y pájaros)",
+        distractors: ["油画 (pintura al óleo)", "铅笔画 (dibujo a lápiz)"],
+        explain: "林娜说：“我非常喜欢中国画，特别是花鸟画。”"
+      },
+      {
+        badge: "📖 课文理解 (一)",
+        prompt: "丁力波从几岁开始学画中国画？已经画了多少年？",
+        subprompt: "Experiencia pintando de Ding Libo",
+        correct: "10岁开始，画了11年",
+        distractors: ["6岁开始，画了10年", "11岁开始，画了6年"],
+        explain: "从十岁开始妈妈教他画中国画，已经画了十一年了。"
+      },
+      {
+        badge: "📖 课文交际 · 回答夸奖",
+        prompt: "林娜夸丁力波是“老画家”时，丁力波谦虚地怎么回答？",
+        subprompt: "Cómo responder a un elogio (p.113 & p.116)",
+        correct: "不敢当 (Me halagas demasiado)",
+        distractors: ["当然一样 (Por supuesto)", "马马虎虎 (Más o menos)"],
+        explain: "别人夸奖自己时，常用“不敢当”表示谦虚。"
+      },
+      {
+        badge: "📖 课文理解 (一)",
+        prompt: "丁力波的爸爸教中文，他最喜欢什么爱好？",
+        subprompt: "Afición del papá de Ding Libo",
+        correct: "唱京剧 (Ópera de Beijing)",
+        distractors: ["画油画 (pintura al óleo)", "打电子游戏 (videojuegos)"],
+        explain: "爸爸对油画和中国画都不太感兴趣，只喜欢唱京剧。"
+      },
+      {
+        badge: "📖 课文理解 (一)",
+        prompt: "“远在天边，近在眼前”里的那位“老画家”其实是谁？",
+        subprompt: "¿Quién es en realidad el “老画家”?",
+        correct: "丁力波自己",
+        distractors: ["丁力波的爸爸", "齐白石"],
+        explain: "丁力波开玩笑说：“他就是丁力波啊！我可以把自己的画儿送给你。”"
+      },
+      {
+        badge: "📖 课文理解 (二)",
+        prompt: "中国画和油画在绘画材料上有什么主要区别？",
+        subprompt: "Diferencia de materiales (p.118)",
+        correct: "中国画用墨和水，油画用油彩",
+        distractors: ["中国画用油彩，油画用墨", "两者都只用铅笔画"],
+        explain: "中国画主要用墨和水画，油画一定要用油彩画。"
+      },
+      {
+        badge: "📖 课文理解 (二)",
+        prompt: "在中国画上常常能看到，但在油画上常常看不到的是什么？",
+        subprompt: "Otro elemento típico en la pintura china",
+        correct: "书法和字 (caligrafía)",
+        distractors: ["花儿和鸟 (flores y pájaros)", "颜色 (colores)"],
+        explain: "在中国画上还有书法，但是在油画上常常看不到字。"
+      },
+      {
+        badge: "📖 课文理解 (二)",
+        prompt: "课文中提到，著名画家徐悲鸿的画儿只画了什么？",
+        subprompt: "La pintura famosa de Xu Beihong",
+        correct: "一匹马 (un caballo)",
+        distractors: ["几只虾 (camarones)", "一只小鸟 (un pájaro)"],
+        explain: "徐悲鸿的画儿只画了一匹马，却好像往人这儿跑来，好像还有风。"
+      },
+      {
+        badge: "📖 课文理解 (二)",
+        prompt: "齐白石画的虾没有画水，可是林娜觉得怎么样？",
+        subprompt: "Los camarones de Qi Baishi (p.119)",
+        correct: "像在水里游来游去，像真的一样",
+        distractors: ["好像在天上飞", "一点儿也不像真的"],
+        explain: "画家没有画水，可是林娜觉得那些虾在水里游来游去，像真的一样！"
+      },
+      {
+        badge: "📰 阅读理解 (一) · 林娜的日记",
+        prompt: "林娜这篇日记（6月26日 星期六）的天气怎么样？",
+        subprompt: "Diario de Lin Na (p.132)",
+        correct: "晴 (soleado)",
+        distractors: ["下雨 (lluvioso)", "下雪 (nevado)"],
+        explain: "日记标题下写着：6月26日 星期六 晴。"
+      },
+      {
+        badge: "📰 阅读理解 (二) · 王老师",
+        prompt: "王老师业余时间最喜欢去哪里做什么？",
+        subprompt: "Pasatiempo favorito del profesor Wang (p.133)",
+        correct: "去公园跑步 (correr en el parque)",
+        distractors: ["在家看电视 (ver TV en casa)", "去美术馆画油画"],
+        explain: "王老师最喜欢跑步，他觉得公园里的空气比马路上的好得多。"
+      },
+      {
+        badge: "📰 阅读理解 (二) · 王老师",
+        prompt: "跑完步回家后，王老师喜欢做什么？他觉得这是运动吗？",
+        subprompt: "Opinión del profesor Wang (p.133)",
+        correct: "打电子游戏，他觉得是运动",
+        distractors: ["看电视，他觉得是运动", "打电子游戏，觉得不是运动"],
+        explain: "他觉得打电子游戏是运动，可是看电视不是运动。"
+      },
+      {
+        badge: "📰 阅读理解 (二) · 王老师",
+        prompt: "关于年轻人与京剧，王老师有什么想法？",
+        subprompt: "Actitud hacia la Ópera de Beijing",
+        correct: "年轻人也应该懂一点儿京剧",
+        distractors: ["只有老年人能听京剧", "京剧太难，不用学"],
+        explain: "他觉得不应该只有老年人喜欢京剧，年轻人也应该懂一点儿京剧。"
+      },
+      {
+        badge: "✍️ 汉字知识 · 形声法",
+        prompt: "汉字造字法中的“形声法”由哪两个部分组成？",
+        subprompt: "Método pictofonético (p.135)",
+        correct: "形旁(figura) + 声旁(sonido)",
+        distractors: ["只有声调", "只有数字"],
+        explain: "形声字由表示意义的“形”和表示读音的“声”融合而成。"
+      },
+      {
+        badge: "✍️ 汉字偏旁 · 虫字旁",
+        prompt: "“虾 (xiā)”字的偏旁“虫 (虫字旁)”通常跟什么有关？",
+        subprompt: "Radical 虫字旁 (p.136)",
+        correct: "昆虫或小生物 (insecto)",
+        distractors: ["水或大海 (agua)", "石头或山 (piedra)"],
+        explain: "“虫”表示意义与昆虫/小生物相关，“下”表声。"
+      },
+      {
+        badge: "✍️ 汉字结构 · 认写汉字",
+        prompt: "下面哪个汉字是由“亡 + 心”上下组成的？",
+        subprompt: "Composición del carácter (p.138)",
+        correct: "忘 (wàng)",
+        distractors: ["忙 (máng)", "快 (kuài)"],
+        explain: "忘 → 亡 + 心，共7画，意思是 olvidar。"
+      },
+      {
+        badge: "✍️ 汉字结构 · 认写汉字",
+        prompt: "“墨 (mò)”字由哪两部分上下组成？",
+        subprompt: "Composición de 墨 (p.138)",
+        correct: "黑 + 土",
+        distractors: ["白 + 石", "水 + 火"],
+        explain: "墨 → 黑 + 土，共15画，意思是 tinta china。"
+      },
+      {
+        badge: "🎭 文化知识 · 京剧四功",
+        prompt: "京剧表演需要哪四种基本技能 (cuatro habilidades)？",
+        subprompt: "Ópera de Beijing (p.139)",
+        correct: "唱、念、做、打",
+        distractors: ["听、说、读、写", "画、写、跑、跳"],
+        explain: "京剧四种基本功：canto(唱), recitación(念), actuación(做), lucha(打)。"
+      },
+      {
+        badge: "🎭 文化知识 · 京剧脸谱",
+        prompt: "在京剧脸谱中，红色 (rojo) 代表什么性格？",
+        subprompt: "Significado del maquillaje rojo (p.139)",
+        correct: "忠诚、勇敢、正义",
+        distractors: ["阴险、狡猾、多疑", "凶狠、残暴"],
+        explain: "红色代表 lealtad(忠诚), valentía(勇敢), justicia(正义), firmeza(坚定)。"
+      },
+      {
+        badge: "🎭 文化知识 · 京剧脸谱",
+        prompt: "在京剧脸谱中，白色 (blanco) 代表什么性格？",
+        subprompt: "Significado del maquillaje blanco (p.139)",
+        correct: "阴险、狡猾、多疑",
+        distractors: ["正直、急躁", "忠诚、勇敢"],
+        explain: "白色代表 insidioso, astuto y sospechoso。黑色代表正直、急躁。"
+      },
+      {
+        badge: "🏮 趣味汉语 · 猜谜语",
+        prompt: "“远看山有色，近听水无声。春去花还在，人来鸟不惊。”（打一事物）",
+        subprompt: "Adivinanza tradicional de la Lección 15 (p.139)",
+        correct: "画儿 / 中国画 (una pintura)",
+        distractors: ["电梯 (ascensor)", "京剧 (Ópera de Beijing)"],
+        explain: "画里的山、水、花、鸟不会动也不会发声，谜底就是“画儿”！"
+      }
+    ];
+
+    const THEME_META = {
+      all: {
+        label: "🔥 全能大乱斗",
+        desc: "🔥 <strong class='text-amber-300'>全能大乱斗：</strong>随机抽取 12 词汇 + 9 语法 + 9 课文文化（共 30 题），边玩边全面复习！",
+        countText: () => "共 30 题 · 100分制"
+      },
+      vocab: {
+        label: "🔤 拼音与生词",
+        desc: "🔤 <strong class='text-amber-300'>拼音与生词：</strong>逐词过关第15课全部主生词（西语意思 + 拼音），支持加入21个补充词语！",
+        countText: (extra) => extra ? "共 75 词 · 100分制" : "共 54 词 · 100分制"
+      },
+      grammar: {
+        label: "🧩 语法与挖空",
+        desc: "🧩 <strong class='text-amber-300'>语法与挖空：</strong>专项攻克“跟……一样”“比”字句、时间词“上下”、对/往/用及句子成分！",
+        countText: () => `共 ${GRAMMAR_QUESTIONS.length} 题 · 100分制`
+      },
+      culture: {
+        label: "🎭 课文与文化",
+        desc: "🎭 <strong class='text-amber-300'>课文与文化：</strong>巩固对话细节、林娜日记、王老师阅读、形声字拆解与京剧脸谱文化！",
+        countText: () => `共 ${CULTURE_QUESTIONS.length} 题 · 100分制`
+      }
+    };
+
     const QUESTION_TIME_LIMIT = 10.0;
     const DWELL_MS = 2000;
     const RING_CIRCUMFERENCE = 2 * Math.PI * 40;
@@ -563,6 +1036,8 @@
       screen: "start",
       muted: false,
       fallbackMode: false,
+      selectedTheme: "all",
+      includeExtraVocab: false,
 
       // Camera & MediaPipe
       cameraActive: false,
@@ -575,6 +1050,7 @@
       // Quiz State
       quiz: {
         playerName: "同学",
+        themeLabel: "🔥 全能大乱斗",
         questions: [],
         qIndex: 0,
         correctCount: 0,
@@ -587,7 +1063,7 @@
         hoveredOpt: -1,
         dwellStart: 0,
         dwellProgress: 0,
-        missedWords: []
+        missedItems: []
       }
     };
 
@@ -682,7 +1158,7 @@
 
     /**
      * =========================================================================
-     * 4. UTILITIES: TOAST, CLIPBOARD, SHUFFLE, QUESTION GENERATOR
+     * 4. UTILITIES & QUESTION BUILDERS
      * =========================================================================
      */
     let toastTimer = null;
@@ -722,56 +1198,117 @@
       return copy;
     }
 
-    function calcScore100(correctCount) {
-      return Math.round((correctCount / TOTAL_WORDS) * 100);
+    function calcScore100(correctCount, total) {
+      if (!total) return 0;
+      return Math.round((correctCount / total) * 100);
     }
 
-    function buildAll54Questions() {
-      const words = shuffle(ALL_54_WORDS);
-      return words.map(word => {
-        const isEs = word.type === "es";
-        const correctVal = isEs ? word.es : word.pinyin;
+    function convertWordToQuestion(word, distractorSource) {
+      const isEs = word.type === "es";
+      const correctVal = isEs ? word.es : word.pinyin;
 
-        const distractorPool = shuffle(ALL_54_WORDS.filter(w => {
-          const val = isEs ? w.es : w.pinyin;
-          return w.hanzi !== word.hanzi && val !== correctVal;
-        }));
+      const distractorPool = shuffle(distractorSource.filter(w => {
+        const val = isEs ? w.es : w.pinyin;
+        return w.hanzi !== word.hanzi && val !== correctVal;
+      }));
 
-        const distractors = [];
-        const used = new Set([correctVal]);
-        for (const candidate of distractorPool) {
-          const val = isEs ? candidate.es : candidate.pinyin;
-          if (!used.has(val)) {
-            used.add(val);
-            distractors.push(val);
-            if (distractors.length === 2) break;
-          }
+      const distractors = [];
+      const used = new Set([correctVal]);
+      for (const candidate of distractorPool) {
+        const val = isEs ? candidate.es : candidate.pinyin;
+        if (!used.has(val)) {
+          used.add(val);
+          distractors.push(val);
+          if (distractors.length === 2) break;
         }
+      }
 
-        const options = shuffle([
-          { text: correctVal, isCorrect: true },
-          { text: distractors[0], isCorrect: false },
-          { text: distractors[1], isCorrect: false }
-        ]);
+      const options = shuffle([
+        { text: correctVal, isCorrect: true },
+        { text: distractors[0], isCorrect: false },
+        { text: distractors[1], isCorrect: false }
+      ]);
 
-        return {
-          hanzi: word.hanzi,
-          pinyin: word.pinyin,
-          es: word.es,
-          type: word.type,
-          badge: isEs
-            ? "🇪🇸 选出正确的西语意思 / Elige el significado en español"
-            : "🔤 选出正确的拼音 / Elige el pinyin correcto",
-          options
-        };
-      });
+      return {
+        prompt: word.hanzi,
+        subprompt: "",
+        badge: isEs
+          ? "🇪🇸 选出正确的西语意思 / Elige el significado en español"
+          : "🔤 选出正确的拼音 / Elige el pinyin correcto",
+        options,
+        correctText: correctVal,
+        explain: `${word.hanzi} [${word.pinyin}] · ${word.es}`
+      };
+    }
+
+    function convertStaticQuestion(item) {
+      const options = shuffle([
+        { text: item.correct, isCorrect: true },
+        { text: item.distractors[0], isCorrect: false },
+        { text: item.distractors[1], isCorrect: false }
+      ]);
+      return {
+        prompt: item.prompt,
+        subprompt: item.subprompt || "",
+        badge: item.badge,
+        options,
+        correctText: item.correct,
+        explain: item.explain
+      };
+    }
+
+    function buildQuestionsForTheme(theme, includeExtra) {
+      const fullVocabPool = includeExtra
+        ? [...CORE_54_WORDS, ...EXTRA_21_WORDS]
+        : [...CORE_54_WORDS];
+
+      if (theme === "vocab") {
+        return shuffle(fullVocabPool).map(w => convertWordToQuestion(w, fullVocabPool));
+      }
+
+      if (theme === "grammar") {
+        return shuffle(GRAMMAR_QUESTIONS).map(convertStaticQuestion);
+      }
+
+      if (theme === "culture") {
+        return shuffle(CULTURE_QUESTIONS).map(convertStaticQuestion);
+      }
+
+      // Theme "all": 🔥 全能大乱斗 -> 12 Vocab + 9 Grammar + 9 Culture = 30 mixed questions
+      const vocabSample = shuffle(CORE_54_WORDS).slice(0, 12).map(w => convertWordToQuestion(w, CORE_54_WORDS));
+      const grammarSample = shuffle(GRAMMAR_QUESTIONS).slice(0, 9).map(convertStaticQuestion);
+      const cultureSample = shuffle(CULTURE_QUESTIONS).slice(0, 9).map(convertStaticQuestion);
+      return shuffle([...vocabSample, ...grammarSample, ...cultureSample]);
     }
 
     /**
      * =========================================================================
-     * 5. SCREEN NAVIGATION & CAMERA CLEANUP
+     * 5. THEME SELECTOR UI & SCREEN NAVIGATION
      * =========================================================================
      */
+    function updateThemeUI() {
+      const meta = THEME_META[state.selectedTheme];
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.theme === state.selectedTheme);
+      });
+      document.getElementById("theme-desc").innerHTML = meta.desc;
+      document.getElementById("theme-count-pill").textContent = meta.countText(state.includeExtraVocab);
+      document.getElementById("vocab-extra-wrap").classList.toggle("hidden", state.selectedTheme !== "vocab");
+    }
+
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedTheme = btn.dataset.theme;
+        updateThemeUI();
+        playSound("tick");
+      });
+    });
+
+    document.getElementById("chk-include-extra").addEventListener("change", (e) => {
+      state.includeExtraVocab = e.target.checked;
+      updateThemeUI();
+    });
+
     const ALL_SCREENS = ["start", "quiz", "result"];
 
     function showScreen(name) {
@@ -809,7 +1346,7 @@
       document.getElementById("overlay-countdown").classList.add("hidden-screen");
       document.getElementById("modal-camera-error").classList.add("hidden-screen");
       document.getElementById("status-dot").className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
-      document.getElementById("status-text").textContent = "第15课 单人 AR 词汇总复习 (54词 · 100分制) / Lección 15";
+      document.getElementById("status-text").textContent = "第15课《中国画跟油画不一样》AR 互动总复习 / Lección 15";
       showScreen("start");
     }
 
@@ -876,7 +1413,6 @@
 
       if (list.length > 0) {
         const lm = list[0];
-        // Palm center = midpoint of wrist (0) and middle finger MCP (9)
         const cx = (lm[0].x + lm[9].x) / 2;
         const cy = (lm[0].y + lm[9].y) / 2;
         const screenX = (1 - cx) * window.innerWidth;
@@ -938,7 +1474,7 @@
 
     /**
      * =========================================================================
-     * 7. SINGLE-PLAYER 54-WORD QUIZ ENGINE (100-POINT SCALE)
+     * 7. QUIZ ENGINE (DYNAMIC THEMES + 100-POINT SCALE)
      * =========================================================================
      */
     async function beginReview(useFallback) {
@@ -952,7 +1488,6 @@
         showScreen("quiz");
         const ok = await startCamera();
         if (!ok) {
-          // Wait for user to retry or switch to fallback inside modal
           prepareQuizData();
           return;
         }
@@ -962,17 +1497,21 @@
 
     function prepareQuizData() {
       const qz = state.quiz;
-      qz.questions = buildAll54Questions();
+      const meta = THEME_META[state.selectedTheme];
+
+      qz.themeLabel = meta.label;
+      qz.questions = buildQuestionsForTheme(state.selectedTheme, state.includeExtraVocab);
       qz.qIndex = 0;
       qz.correctCount = 0;
       qz.score100 = 0;
       qz.totalTime = 0;
       qz.locked = true;
       qz.finished = false;
-      qz.missedWords = [];
+      qz.missedItems = [];
 
+      document.getElementById("quiz-theme-badge").textContent = qz.themeLabel;
       document.getElementById("quiz-player-name").textContent = qz.playerName;
-      document.getElementById("quiz-qtotal").textContent = TOTAL_WORDS;
+      document.getElementById("quiz-qtotal").textContent = qz.questions.length;
       document.getElementById("quiz-correct").textContent = "0";
       document.getElementById("quiz-score-100").textContent = "0";
 
@@ -985,6 +1524,8 @@
       prepareQuizData();
       const overlay = document.getElementById("overlay-countdown");
       const numEl = document.getElementById("countdown-number");
+      document.getElementById("countdown-subtitle").textContent =
+        `${state.quiz.themeLabel} · 共 ${state.quiz.questions.length} 题即将开始 / ¡Prepárate!`;
       overlay.classList.remove("hidden-screen");
 
       const seq = ["3", "2", "1", "GO!"];
@@ -1024,22 +1565,42 @@
       document.getElementById("quiz-qnum").textContent = idx + 1;
       document.getElementById("quiz-type-badge").textContent = q.badge;
 
-      const hanziEl = document.getElementById("quiz-hanzi");
-      hanziEl.textContent = q.hanzi;
-      hanziEl.className = q.hanzi.length >= 6
-        ? "text-3xl sm:text-5xl font-black text-white tracking-wide drop-shadow-lg my-2"
-        : "text-5xl sm:text-7xl font-black text-white tracking-wider drop-shadow-lg my-1";
+      const promptEl = document.getElementById("quiz-hanzi");
+      promptEl.textContent = q.prompt;
+      const len = q.prompt.length;
+      if (len <= 5) {
+        promptEl.className = "text-5xl sm:text-7xl font-black text-white tracking-wider drop-shadow-lg my-1";
+      } else if (len <= 13) {
+        promptEl.className = "text-3xl sm:text-5xl font-black text-white tracking-wide drop-shadow-lg my-1.5 leading-snug";
+      } else if (len <= 28) {
+        promptEl.className = "text-xl sm:text-3xl font-black text-white drop-shadow-lg my-1.5 leading-snug";
+      } else {
+        promptEl.className = "text-lg sm:text-2xl font-black text-white drop-shadow-lg my-1.5 leading-relaxed";
+      }
+
+      const subEl = document.getElementById("quiz-subprompt");
+      if (q.subprompt) {
+        subEl.textContent = q.subprompt;
+        subEl.classList.remove("hidden");
+      } else {
+        subEl.classList.add("hidden");
+      }
 
       const fb = document.getElementById("quiz-feedback");
       fb.textContent = state.fallbackMode
         ? "🖱️ 鼠标悬停2秒 / 点击 / 按键盘 1-2-3 答题"
         : "✋ 掌心悬停 2.0 秒锁定 / Mantén tu mano 2.0s sobre la opción";
-      fb.className = "h-6 mt-1 text-xs sm:text-base font-bold text-slate-300";
+      fb.className = "min-h-[24px] mt-1.5 text-xs sm:text-sm font-bold text-slate-300";
 
+      const maxOptLen = Math.max(...q.options.map(o => o.text.length));
       q.options.forEach((opt, i) => {
         const card = document.getElementById(`quiz-opt-${i}`);
+        const txtEl = document.getElementById(`quiz-text-${i}`);
         card.classList.remove("hovered", "correct", "wrong");
-        document.getElementById(`quiz-text-${i}`).textContent = opt.text;
+        txtEl.textContent = opt.text;
+        txtEl.className = maxOptLen > 14
+          ? "relative z-10 text-sm sm:text-lg font-extrabold text-white leading-snug break-words"
+          : "relative z-10 text-lg sm:text-2xl font-extrabold text-white leading-snug break-words";
         document.getElementById(`quiz-fill-${i}`).style.width = "0%";
         document.getElementById(`quiz-bar-${i}`).style.width = "0%";
       });
@@ -1063,6 +1624,7 @@
       qz.locked = true;
 
       const q = qz.questions[qz.qIndex];
+      const totalQ = qz.questions.length;
       const now = performance.now();
       const elapsed = selectedIdx === -1
         ? QUESTION_TIME_LIMIT
@@ -1075,34 +1637,35 @@
       const isTimeout = selectedIdx === -1;
       const isCorrect = !isTimeout && q.options[selectedIdx].isCorrect;
       const fb = document.getElementById("quiz-feedback");
-      let delayMs = 600;
+      let delayMs = 750;
 
       if (isTimeout) {
-        delayMs = 700;
+        delayMs = 950;
         playSound("timeout");
-        fb.textContent = "⏰ 时间到！自动进入下一题 / ¡Tiempo agotado!";
-        fb.className = "h-6 mt-1 text-xs sm:text-base font-black text-rose-400";
+        fb.textContent = `⏰ 时间到！正解：${q.correctText}`;
+        fb.className = "min-h-[24px] mt-1.5 text-xs sm:text-sm font-black text-rose-400";
         if (correctIdx >= 0) document.getElementById(`quiz-opt-${correctIdx}`).classList.add("correct");
-        qz.missedWords.push({ hanzi: q.hanzi, pinyin: q.pinyin, es: q.es, reason: "超时 / Tiempo" });
+        qz.missedItems.push({ prompt: q.prompt, correct: q.correctText, explain: q.explain });
       } else if (isCorrect) {
         qz.correctCount += 1;
-        qz.score100 = calcScore100(qz.correctCount);
+        qz.score100 = calcScore100(qz.correctCount, totalQ);
         document.getElementById("quiz-correct").textContent = qz.correctCount;
         document.getElementById("quiz-score-100").textContent = qz.score100;
         document.getElementById(`quiz-opt-${selectedIdx}`).classList.add("correct");
         playSound("correct");
-        fb.textContent = `✅ 回答正确！当前 ${qz.score100} 分 / ¡Correcto!`;
-        fb.className = "h-6 mt-1 text-xs sm:text-base font-black text-emerald-400";
+        fb.textContent = `✅ 回答正确！${q.explain}`;
+        fb.className = "min-h-[24px] mt-1.5 text-xs sm:text-sm font-black text-emerald-400";
       } else {
+        delayMs = 1000;
         document.getElementById(`quiz-opt-${selectedIdx}`).classList.add("wrong");
         if (correctIdx >= 0) document.getElementById(`quiz-opt-${correctIdx}`).classList.add("correct");
         playSound("wrong");
-        fb.textContent = "❌ 答错了 / Incorrecto";
-        fb.className = "h-6 mt-1 text-xs sm:text-base font-black text-rose-400";
-        qz.missedWords.push({ hanzi: q.hanzi, pinyin: q.pinyin, es: q.es, reason: "错选 / Error" });
+        fb.textContent = `❌ 答错了！正解：${q.correctText}`;
+        fb.className = "min-h-[24px] mt-1.5 text-xs sm:text-sm font-black text-rose-400";
+        qz.missedItems.push({ prompt: q.prompt, correct: q.correctText, explain: q.explain });
       }
 
-      const isLast = qz.qIndex + 1 >= qz.questions.length;
+      const isLast = qz.qIndex + 1 >= totalQ;
       setTimeout(() => {
         if (state.screen !== "quiz") return;
         if (!isLast) {
@@ -1115,47 +1678,46 @@
 
     function finishReview() {
       const qz = state.quiz;
+      const totalQ = qz.questions.length;
       qz.finished = true;
       resetDwell();
       playSound("win");
 
-      qz.score100 = calcScore100(qz.correctCount);
-      const acc = Math.round((qz.correctCount / TOTAL_WORDS) * 100);
+      qz.score100 = calcScore100(qz.correctCount, totalQ);
+      const acc = totalQ ? Math.round((qz.correctCount / totalQ) * 100) : 0;
 
       let emoji = "🏆";
-      let title = "太棒了！第15课全部 54 词复习完成！";
+      let title = `太棒了！${qz.themeLabel} 挑战完成！`;
       if (qz.score100 < 60) {
         emoji = "💪";
-        title = "加油！再多复习一遍错题吧！";
+        title = "加油！看看错题再挑战一次吧！";
       } else if (qz.score100 < 85) {
         emoji = "👏";
-        title = "干得好！第15课生词复习完成！";
+        title = `干得好！${qz.themeLabel} 顺利通关！`;
       }
 
       document.getElementById("res-emoji").textContent = emoji;
       document.getElementById("res-title").textContent = title;
+      document.getElementById("res-theme-label").textContent = `${qz.themeLabel} · 共 ${totalQ} 题`;
       document.getElementById("res-score-100").textContent = qz.score100;
       document.getElementById("res-name").textContent = qz.playerName;
-      document.getElementById("res-correct").textContent = `${qz.correctCount} / ${TOTAL_WORDS}`;
+      document.getElementById("res-correct").textContent = `${qz.correctCount} / ${totalQ}`;
       document.getElementById("res-acc").textContent = `${acc}%`;
       document.getElementById("res-time").textContent = `${qz.totalTime.toFixed(1)}s`;
 
-      // Render missed words review list if any
       const missedBox = document.getElementById("res-missed-box");
       const missedList = document.getElementById("res-missed-list");
-      if (qz.missedWords.length > 0) {
+      if (qz.missedItems.length > 0) {
         missedBox.classList.remove("hidden");
-        document.getElementById("res-missed-count").textContent = qz.missedWords.length;
+        document.getElementById("res-missed-count").textContent = qz.missedItems.length;
         missedList.innerHTML = "";
-        qz.missedWords.forEach(item => {
+        qz.missedItems.forEach(item => {
           const row = document.createElement("div");
-          row.className = "flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-800";
+          row.className = "bg-slate-950/75 rounded-xl px-3 py-2 border border-slate-800 space-y-0.5";
           row.innerHTML = `
-            <div>
-              <span class="font-black text-white text-sm">${item.hanzi}</span>
-              <span class="text-amber-300 font-bold ml-2">${item.pinyin}</span>
-            </div>
-            <div class="text-slate-300">${item.es}</div>
+            <div class="font-bold text-white">${item.prompt}</div>
+            <div class="text-emerald-300 font-bold">✅ 正解：${item.correct}</div>
+            <div class="text-slate-400 text-[11px]">💡 ${item.explain}</div>
           `;
           missedList.appendChild(row);
         });
@@ -1313,12 +1875,14 @@
 
     document.getElementById("btn-copy-result").addEventListener("click", () => {
       const qz = state.quiz;
-      const acc = Math.round((qz.correctCount / TOTAL_WORDS) * 100);
+      const totalQ = qz.questions.length;
+      const acc = totalQ ? Math.round((qz.correctCount / totalQ) * 100) : 0;
       const summary =
         `🎨 第15课《中国画跟油画不一样》AR 复习战绩\n` +
+        `📚 挑战题库: ${qz.themeLabel}\n` +
         `👤 姓名: ${qz.playerName}\n` +
         `💯 总分: ${qz.score100} / 100 分\n` +
-        `✅ 答对: ${qz.correctCount} / ${TOTAL_WORDS} 题 (${acc}%)\n` +
+        `✅ 答对: ${qz.correctCount} / ${totalQ} 题 (${acc}%)\n` +
         `⏱️ 总用时: ${qz.totalTime.toFixed(1)}s`;
       copyTextToClipboard(summary);
       showToast("✅ 战绩已复制！请粘贴发给老师 / ¡Resultado copiado!");
@@ -1341,6 +1905,7 @@
     });
 
     window.onload = () => {
+      updateThemeUI();
       requestAnimationFrame(mainLoop);
     };
   </script>
